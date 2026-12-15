@@ -1,0 +1,32 @@
+# Secrets (NE JAMAIS VERSIONNER)
+firmware/include/secrets.h
+*.env
+.env*
+
+# Paquets de firmware locaux / binaires personnels (peuvent contenir secrets.h)
+firmware-packages/local/
+firmware-packages/**/*.bin
+*.bin
+
+# PlatformIO
+firmware/.pio/
+.pio/
+.vscode/.browse.c_cpp.db*
+.vscode/ipch
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Distribution Web statique générée (npm run build:web)
+dist-web/
+
+# Playwright test artifacts
+test-results/
+playwright-report/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

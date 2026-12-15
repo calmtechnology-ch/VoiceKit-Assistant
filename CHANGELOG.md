@@ -1,0 +1,282 @@
+# Changelog — VoiceKit-Studio
+
+## [0.6.0] - 2026-12-13
+
+### Ajouté (Web Edition statique HTTPS — double distribution sans duplication)
+- **Résolution centralisée des ressources (`public/js/platform/resourceResolver.js`)** :
+  - Distinction propre entre `Local Edition` et `Web Edition` via `<meta name="voicekit-runtime" content="local|web">` (aucune détection fragile par nom de domaine).
+  - Résolution relative via `new URL(..., document.baseURI)` compatible racine (`/`), sous-répertoire GitHub Pages (`/VoiceKit-Studio/`) et domaine personnalisé.
+  - Suppression des dépendances directes à `/api/profiles`, `/api/firmware/catalog`, `/api/firmware/official` et `/vendor/esptool-js/bundle.js` dans `profiles.js`, `firmwareReleaseManager.js`, `firmwareManager.js` et `firmwareFlasher.js`.
+- **Détection réelle des capacités navigateur (`public/js/platform/browserCapabilities.js`)** :
+  - Vérification de `window.isSecureContext`, `navigator.serial`, `getPorts()` et `requestPort()`.
+  - Messages dédiés et élégants si Web Serial est indisponible ou si l'origine n'est pas sécurisée (HTTPS), sans bouton de connexion inutilisable ni erreur JavaScript brute.
+- **Chaîne de build, prévisualisation et vérification statique (`tools/build-web.mjs`, `tools/preview-web.mjs`, `tools/verify-web.mjs`)** :
+  - `npm run build:web` : génère `dist-web/` de manière reproductible (`buildId` déterministe, `.nojekyll`, `favicon.svg`, `data/profiles.json`, `data/firmware-catalog.json`, `data/version.json`, firmware générique `v0.4.0` validé sans secrets, `esptool-js v0.7.1` + licence Apache-2.0, CSP stricte).
+  - `npm run preview:web` : serveur strictement statique sur `dist-web/` (support `--base-path /VoiceKit-Studio`, HTTP 404 garanti sur `/api/*`).
+  - `npm run verify:web` : contrôle automatique des fichiers requis, manifestes, tailles/SHA-256, CSP, absence de secrets, absence de `/api/` et de `localhost`/`127.0.0.1`.
+- **Interface, pied de page et confidentialité (`public/index.html`, `public/js/views/infoDialog.js`, `public/favicon.svg`)** :
+  - Design v0.5.2 intégralement conservé.
+  - Pied de page adapté à l'édition (`Web Edition` / `Local Edition`) avec accès discret aux fenêtres **Confidentialité** et **Aide connexion USB**.
+- **Préparation du déploiement GitHub Pages (`.github/workflows/deploy-web.yml`)** :
+  - Workflow manuel (`workflow_dispatch`) à permissions minimales (`contents: read`, `pages: write`, `id-token: write`), protection anti-concurrence et déploiement exclusif de l'artefact `dist-web/` validé.
+- **Tests automatisés et documentation** :
+  - **75 / 75 tests unitaires PASS** (`npm test`), incluant `tests/v060-web-edition.test.mjs`.
+  - **9 / 9 tests navigateur Web Edition PASS** (`npm run test:web`, `playwright.web.config.mjs`, `WEB-A` à `WEB-I` + `WEB-K` avec captures `1366×768` et `1920×1080`, exécutés exclusivement sur `dist-web/` sous `/VoiceKit-Studio/`).
+  - **25 / 25 tests navigateur Local Edition PASS** (`npm run test:e2e`, non-régression complète).
+  - Ajout de `docs/WEB_EDITION.md`, `docs/WEB_DEPLOYMENT.md`, `docs/WEB_SECURITY.md`, `docs/QUICK_TEST_V060.md`, `docs/V060_IMPLEMENTATION_REPORT.md` ; mise à jour de `README.md`, `docs/ARCHITECTURE.md`, `docs/FIRST_SETUP.md`, `docs/TEST_PLAN.md` et `start.bat`.
+
+### Notes techniques
+- Firmware CoreS3 (`v0.4.0`), protocole USB NDJSON v1, bibliothèque `VoiceKit v0.6.7.2`, audio, sauvegarde automatique et sécurité **non modifiés** : **aucun reflashage ni réinitialisation du CoreS3 requis**.
+
+## [0.5.2] - 2026-12-13
+
+### Ajouté et amélioré (Connexion intelligente)
+- **Gestionnaire centralisé de connexion automatique (`public/js/serial/autoConnectManager.js`)** :
+  - Machine à états explicite (`IDLE`, `SEARCHING`, `WAITING_FOR_PERMISSION`, `CONNECTING`, `IDENTIFYING`, `LOADING_CONFIGURATION`, `CONNECTED`, `MANUALLY_DISCONNECTED`, `PORT_BUSY`, `FLASHING`, `ERROR`).
+  - Reconnexion automatique au démarrage via `navigator.serial.getPorts()` dès qu'un CoreS3 déjà autorisé et compatible est détecté sans ambiguïté — aucun appel automatique à `requestPort()`.
+  - Détection du branchement et du débranchement USB à chaud via `navigator.serial.addEventListener('connect' / 'disconnect')`.
+  - Respect strict de la déconnexion volontaire (**Mon CoreS3 → Déconnecter**) : aucune reconnexion immédiate avant un clic explicite, un véritable débranchement/rebranchement ou un rechargement de page.
+  - Distinction explicite des motifs de déconnexion (`manual`, `unplugged`, `transport_error`, `device_reboot`, `flasher`).
+  - Prévention des connexions simultanées et des résultats tardifs par jeton de génération (`attemptGeneration`).
+  - Suspension complète pendant le flashage via `SerialPortCoordinator` et reconnexion unique coordonnée après installation (`reconnectAfterFlash`).
+- **Identification fiable et sonde en lecture seule (`public/js/serialClient.js`, `public/js/serial/knownDevicesStore.js`)** :
+  - Ajout de `probePort()` (commande `hello` uniquement) réutilisant le protocole NDJSON v1 existant sans jamais envoyer de commande de configuration avant identification du firmware `VoiceKit-Studio`.
+  - Mémorisation locale strictement non sensible (`deviceId`, `usbVendorId`, `usbProductId`, nom d'affichage connu, fournisseur, version, date) — zéro clé API, mot de passe Wi-Fi ou conversation.
+- **Gestion de plusieurs CoreS3 (`public/js/serial/devicePickerDialog.js`)** :
+  - Fenêtre élégante intégrée **Choisissez votre CoreS3** lorsque plusieurs appareils compatibles sont présents (aucun choix silencieux ambigu, affichage uniquement des noms et fournisseurs réellement connus ou libellés neutres).
+  - Conservation de la session active si un second CoreS3 est branché pendant une connexion en cours.
+- **Évolution discrète de l'accueil et gestion des ports occupés (`public/js/views/homeView.js`, `public/js/errors/userMessages.js`)** :
+  - Design v0.5.1 intégralement préservé ; textes et animations adaptés aux 5 états réels (En attente, Recherche, Connexion, Lecture, Prêt).
+  - Aide discrète lors de la première autorisation navigateur et retour silencieux à l'accueil en cas d'annulation.
+  - Message clair en cas de port occupé avec **Réessayer** et **Choisir un autre appareil**, sans jamais proposer de réinstallation firmware ni boucler de manière agressive.
+- **Tests automatisés et documentation** :
+  - **70 / 70 tests unitaires PASS** (`npm test`), incluant `tests/v052-auto-connect.test.mjs` (dont un test de stabilité sur 50 cycles).
+  - **25 / 25 tests navigateur Playwright/Chromium PASS** (`npm run test:e2e`), incluant `tests/e2e/studio-v052.spec.mjs` (`TEST-A` à `TEST-L`) et les captures des états de connexion (`v052-01` à `v052-07`).
+  - Ajout de `docs/QUICK_TEST_V052.md` (`QUICK-01`) et `docs/V052_IMPLEMENTATION_REPORT.md` ; mise à jour de `README.md`, `docs/FIRST_SETUP.md`, `docs/ARCHITECTURE.md` et `docs/TEST_PLAN.md`.
+
+### Notes techniques
+- Firmware CoreS3 (`v0.4.0`), protocole USB NDJSON v1, bibliothèque `VoiceKit v0.6.7.2`, audio, sauvegarde automatique et sécurité **non modifiés** : **aucun reflashage ni réinitialisation du CoreS3 requis**.
+
+## [0.5.1] - 2026-12-13
+
+### Unifié et amélioré (Interface unifiée)
+- **Nouvel en-tête à navigation intégrée (`public/index.html`, `public/js/app.js`, `public/js/views/viewRouter.js`)** :
+  - Navigation horizontale sobre centrée sur deux vues lorsque le CoreS3 est connecté et configuré : **Mon assistant** (vue par défaut) et **Mon CoreS3** (soulignement fin `#E1FF67`, sans boutons capsules ni roue dentée).
+  - Conservation d'un accès **Installation & récupération** dans l'en-tête lorsque le CoreS3 est déconnecté.
+  - Changement de vue purement visuel : n'interrompt pas la connexion USB, ne réinitialise aucun paramètre, ne déclenche aucune sauvegarde inutile, et n'est jamais forcé vers **Mon assistant** par un événement USB.
+  - Maintien du contrôle d'une conversation active depuis **Mon CoreS3** via une barre discrète dédiée (interruption **STOP** / **TERMINER** / **ANNULER**).
+- **Vue « Mon assistant » repensée en deux colonnes (`public/js/views/studioView.js`, `public/css/simple-mode.css`)** :
+  - Disposition équilibrée ~60 % (phrases interactives + statut discret de sauvegarde automatique) / ~40 % (représentation fidèle du CoreS3 4:3 en HTML/CSS/SVG local + bouton principal **🎙 PARLER** dessous).
+  - Suppression du grand panneau horizontal sous les phrases et adoucissement des soulignements pointillés des mots modifiables.
+- **Nouvelle page intégrée « Mon CoreS3 » (`public/js/views/deviceView.js`)** :
+  - Remplace entièrement la fenêtre modale « Paramètres avancés » et ses 5 onglets.
+  - Trois groupes principaux en phrases naturelles : **Connexions** (USB + *Déconnecter*, nom du réseau Wi-Fi cliquable, qualité de réception sans dBm), **Services IA** (OpenAI / Gemini avec identification discrète du fournisseur actif, ajout/modification/suppression sans jamais réafficher une clé ni basculer automatiquement le fournisseur), **Mes assistants** (profil actif distingué du nom de l'assistant, création, gestion, import/export, restauration).
+  - Éditeurs contextuels centrés qui préservent le focus et la saisie en cours lors des événements USB, avec reprise automatique après autorisation physique USB sur le CoreS3.
+  - Trois sections techniques repliables en accordéon, fermées par défaut : **Maintenance et mises à jour** (distinction claire entre Application Web `v0.5.1`, Firmware CoreS3 détecté et Bibliothèque VoiceKit), **Diagnostic** (sans mise à jour DOM inutile quand fermé) et **Réinitialisation** (explications des conséquences, confirmations explicites, rouge réservé à la réinitialisation complète).
+- **Tests automatisés, validation visuelle et documentation** :
+  - **61 / 61 tests unitaires PASS** (`npm test`), incluant `tests/v051-unified-interface.test.mjs`.
+  - **13 / 13 tests navigateur Playwright/Chromium PASS** (`npm run test:e2e`), incluant `tests/e2e/studio-v051.spec.mjs` et les captures visuelles obligatoires (`1366×768`, `1920×1080`, `2560×1440`).
+  - Ajout de `docs/QUICK_TEST_V051.md` (`QUICK-01`) et `docs/V051_IMPLEMENTATION_REPORT.md`.
+
+### Notes techniques
+- Firmware CoreS3 (`v0.4.0`), protocole USB NDJSON v1 et bibliothèque `VoiceKit v0.6.7.2` **non modifiés** : **aucun reflashage ni réinitialisation du CoreS3 requis**.
+
+## [0.5.0.1] - 2026-12-13
+
+### Corrigé (Corrective UI & USB Stability)
+- **Rendu des phrases interactives du Studio (`public/js/views/studioView.js`)** :
+  - Correction de la signature d'appel à `renderSentence()` (`{ state, caps, onEdit, onAction }` au lieu des arguments positionnels incompatibles) qui provoquait `TypeError: Cannot read properties of undefined (reading 'draftConfig')`, masquait toutes les phrases interactives et empêchait l'initialisation complète du bouton **🎙 PARLER**.
+  - Affichage direct des valeurs réelles du CoreS3 sur toutes les phrases interactives (nom, fournisseur, langue, voix + prévisualisation, volume, personnalité, longueur, instructions personnalisées).
+- **Isolation stricte des erreurs dans la boucle série (`public/js/serialClient.js`, `public/js/app.js`)** :
+  - Séparation rigoureuse dans `startReadLoop()` entre les ruptures physiques du transport USB, les erreurs de décodage, les erreurs de protocole et les exceptions des callbacks applicatifs (`onEvent`, `onFirmwareLog`, `onCommandMetric`, `onLateResponse`, `onConnectionChange`).
+  - Une exception applicative ou de rendu ne ferme plus le port USB, ne génère plus de faux débranchement (`unplugged`), est journalisée (sans secrets) dans les diagnostics développeur via `onCallbackError` et laisse la boucle traiter les trames suivantes.
+  - Suppression de l'attente de 250 ms lorsque `cleanupTransport()` est déclenché depuis `startReadLoop()` sur un vrai débranchement USB.
+- **Stabilisation de la connexion progressive (`public/js/views/viewRouter.js`, `homeView.js`, `app.js`)** :
+  - Ajout de l'état transitoire explicite `Lecture de votre CoreS3…` (`deviceLoadState = 'loading'`) entre la connexion USB et l'affichage de **Configuration** ou **Studio** : un CoreS3 déjà configuré n'affiche plus brièvement la page Configuration.
+  - En cas d'échec de lecture initiale (`deviceLoadState = 'error'`), affichage d'une erreur compréhensible avec **Réessayer** sans proposer de réinstallation du firmware ni ouvrir le Studio avec des valeurs fictives.
+- **Correction des états incohérents (`viewRouter.js`, `app.js`, `configSyncController.js`)** :
+  - **Wi-Fi** : priorité à `deviceStatus.wifiConnected` (actualisé en temps réel par `wifi_changed` / `status_changed`) sur un ancien `setupStatus.wifiConnected`, avec synchronisation complète de l'en-tête et du Studio.
+  - **Fournisseur IA** : conservation du fournisseur réellement sélectionné lorsque Gemini et OpenAI sont tous deux configurés.
+  - **Configuration terminée** : `setupJustCompleted` réservé exclusivement au parcours initial (les modifications Wi-Fi / clés API depuis **Paramètres avancés** ne renvoient plus à la page Configuration).
+  - **Sauvegarde** : aucun échec de `save_config` ignoré silencieusement ; confirmation stricte sur `resp.ok && resp.data?.persisted === true`.
+- **Correction des conflits CSS `[hidden]` et raffinement visuel (`public/css/simple-mode.css`, `homeView.js`, `public/index.html`)** :
+  - Correction du bandeau orange vide (`.vk-studio-issue[hidden]`) et des éléments `[hidden]` masqués par `display: flex` / `inline-block` (`#header-status-group`, `#btn-advanced-dot`, `#vk-toast`) via `[hidden] { display: none !important; }`.
+  - Palette plus sobre et sombre (réduction de la dominance turquoise, accent `#E1FF67` conservé), représentation épurée du CoreS3 sans faux boutons physiques, priorité visuelle aux phrases interactives du Studio, ajout d'un favicon SVG local.
+- **Tests automatisés et documentation** :
+  - **58 / 58 tests unitaires PASS** (`npm test`), incluant `tests/v0501-stability.test.mjs`.
+  - **9 / 9 tests navigateur Playwright/Chromium PASS** (`npm run test:e2e`, `tests/e2e/studio-v0501.spec.mjs`) couvrant TEST-A à TEST-H (avec transport série simulé isolé dans `tests/e2e/mockSerialHarness.js`, zéro mode démo dans l'application).
+  - Ajout de `docs/QUICK_TEST_V0501.md` (`QUICK-01`).
+
+### Notes techniques
+- Correspondance SemVer npm dans `package.json` : `0.5.0+1` ↔ `v0.5.0.1`.
+- Firmware CoreS3 (`v0.4.0`) et bibliothèque `VoiceKit v0.6.7.2` **non modifiés** : **aucun reflashage du CoreS3 requis**.
+
+## [0.5.0] - 2026-12-13
+
+### Simplifié et repensé (Simplicité)
+- **Nouvelle architecture 3 vues automatiques (`public/js/views/viewRouter.js`, `homeView.js`, `setupView.js`, `studioView.js`)** :
+  - **Accueil** : interface épurée lorsque le CoreS3 est déconnecté, avec représentation du CoreS3, une seule action principale **Connecter mon CoreS3**, et accès discret à l'installation/récupération du firmware et aux paramètres avancés (`⚙`).
+  - **Détection automatique (CAS A à CAS E)** : distinction fiable entre appareil silencieux (jamais de flashage automatique), firmware incompatible, configuration incomplète, appareil prêt (accès direct Studio) et problème réseau temporaire (jamais confondu avec une configuration absente).
+  - **Configuration progressive sur une page unique** : remplacement de l'assistant modal en 5 étapes par une seule page (Wi-Fi → Intelligence artificielle → *Votre assistant est prêt !* → **Essayer mon assistant**). Reprise automatique après autorisation tactile sur le CoreS3 (`Touchez Configuration USB sur votre CoreS3.`).
+  - **Studio épuré à phrases interactives** : suppression des 7 onglets et des boutons redondants (**Appliquer**, **Enregistrer**, **Restaurer**). Clic direct sur les mots jaune-vert (nom, service IA, langue, voix + prévisualisation, volume, personnalité, concision, instructions), bouton central **🎙 PARLER** / **TERMINER** / **ANNULER** / **STOP** et retours clairs (*Prêt*, *Je vous écoute…*, *Je réfléchis…*, *Réponse en cours…*).
+- **Sauvegarde automatique temporisée (`public/js/configSyncController.js`)** :
+  - Application en RAM puis sauvegarde persistante (`save_config`) temporisée à ~2 secondes après la dernière modification, uniquement après confirmation réelle du CoreS3.
+  - Aucune écriture flash inutile si les valeurs reviennent à l'état sauvegardé ; protection contre les sauvegardes concurrentes, réponses tardives et conversations en cours ; conservation du brouillon en cas de déconnexion (sans secrets).
+- **Paramètres avancés centralisés sous `⚙` (`public/js/views/advancedSettingsDialog.js`)** :
+  - Regroupement en 5 rubriques : **Connexion**, **Assistants et profils**, **Maintenance**, **Diagnostic**, **Réinitialisation** (avec confirmations explicites).
+- **Messages d'erreur compréhensibles (`public/js/errors/userMessages.js`)** :
+  - Distinction claire des erreurs de câble/port, Wi-Fi, authentification API, quota et indisponibilité, avec action réparable directe et zéro exposition de secrets.
+- **Installation VoiceKit simplifiée (`public/js/firmware/firmwareDialog.js`)** :
+  - Progression en 4 étapes lisibles (*Préparation*, *Installation*, *Vérification*, *Redémarrage*) et reconnexion automatique ou bouton **Reconnecter mon CoreS3**.
+- **Tests et documentation** :
+  - **53 / 53 tests automatisés PASS** (`npm test`), incluant `tests/v050-simplicity.test.mjs`.
+  - Nouveau guide rapide matériel : `docs/QUICK_TEST_V050.md` (3 tests essentiels) ; mise à jour de `README.md`, `docs/FIRST_SETUP.md`, `docs/ARCHITECTURE.md`.
+
+### Notes techniques
+- Aucune modification du firmware CoreS3 (`v0.4.0`), du protocole USB NDJSON v1 ni de la bibliothèque `VoiceKit v0.6.7.2` : **aucun reflashage du CoreS3 requis** pour passer de la v0.4.0 à la v0.5.0.
+
+## [0.4.0] - 2026-12-13
+
+### Ajouté et amélioré (Easy Installation & Configuration)
+- **Firmware générique sans secrets (`firmware/`, `m5stack-cores3-generic`)** :
+  - Nouvel environnement PlatformIO `m5stack-cores3-generic` (`-DVOICEKIT_GENERIC_FIRMWARE=1`, `-Iinclude-generic`) excluant totalement `secrets.h` et `secrets.example.h`.
+  - Nouveau gestionnaire persistant d'identifiants `CredentialsManager` (namespace NVS `vkcreds` séparé de `vkstudio`, champs vides non destructifs, modification individuelle Gemini/OpenAI, suppression explicite).
+  - Nouveau `SetupManager` : gestion Wi-Fi externe non bloquante (`WiFi.persistent(false)`), scan Wi-Fi 2,4 GHz asynchrone, test Wi-Fi avec repli automatique vers l'ancien réseau, test HTTPS réel des clés Gemini et OpenAI sur tâche FreeRTOS dédiée, et autorisation physique tactile sur le CoreS3 pour les opérations sensibles USB.
+  - Écran d'accueil initial 320×240 (`Bienvenue !`, `[ Configuration USB ]`, `[ AUTORISER ]`) sur le CoreS3 avec retour automatique à l'interface vocale autonome après configuration.
+  - Extension du protocole NDJSON v1 : `get_setup_status`, `scan_wifi`, `test_wifi`, `configure_wifi`, `test_provider`, `configure_provider`, `clear_provider`, `clear_credentials`, `restart_device` + `deviceId` dans `hello` + capacités dans `get_capabilities`.
+- **Synchronisation centrée CoreS3 et comparaison visuelle (`public/js/sync/*`)** :
+  - Chargement automatique silencieux des réglages du CoreS3 à la connexion lorsqu'aucune modification volontaire n'a été faite sur le PC.
+  - Comparaison métier normalisée indépendante de l'ordre des propriétés JSON, purge automatique des modifications annulées, détection de changement de CoreS3 (`deviceId`) et fusion contrôlée 3-voies.
+  - Nouvelle fenêtre responsive « Quelle configuration veux-tu utiliser ? » affichant uniquement les différences en français (zéro secret, zéro nom JSON, aperçu dépliable pour les instructions longues) avec **Garder les réglages du CoreS3**, **Utiliser les réglages du PC** et **Annuler** (mise en pause de l'auto-sync).
+- **Fenêtre Firmware simplifiée et paquet générique (`public/js/firmware/*`, `tools/build-generic-firmware.mjs`, `server.js`)** :
+  - Nouvelle commande `npm run firmware:build:generic` avec vérification binaire anti-fuite de secrets et génération dans `firmware-packages/generic/`.
+  - Détection automatique du paquet générique local (`/api/firmware/catalog`) et vérification GitHub Releases (`calmtechnology-ch/VoiceKit-Studio`) sans jeton personnel.
+  - Vue principale épurée autour de 5 états réels (À jour, Mise à jour disponible, Première installation, Version inconnue, Indisponible) et outils développeur déplacés dans **Options avancées**.
+- **Assistant de première configuration, onglet Connexion et Réinitialisation (`public/js/setup/*`, `public/js/simple/simpleView.js`)** :
+  - Assistant guidé en 5 étapes (Bienvenue, Wi-Fi, Service IA, Personnalité, Première conversation) avec reprise après interruption.
+  - Onglet **Connexion** repensé autour de Wi-Fi (scan réel CoreS3), Services IA (Gemini / OpenAI) et Informations techniques repliables.
+  - Section **Réinitialiser mon CoreS3** dans **Avancé** (3 opérations distinctes avec confirmation).
+  - Filtrage défensif des secrets dans les journaux (`sanitizeLogText`).
+- **Tests et documentation** :
+  - **43 / 43 tests automatisés PASS** (`npm test`).
+  - Nouvelle documentation : `FIRST_SETUP.md`, `CREDENTIALS_SECURITY.md`, `GENERIC_FIRMWARE.md`, `CONFIG_SYNCHRONIZATION.md`, `QUICK_TEST_V040.md`, `V040_MIGRATION_ANALYSIS.md`, `V040_IMPLEMENTATION_REPORT.md`.
+
+## [0.3.0] - 2026-12-13
+
+### Ajouté et amélioré (Unified Studio & Web Flasher)
+- **Interface unique unifiée (`public/index.html`, `public/css/simple-mode.css`, `public/js/app.js`)** :
+  - Suppression complète du mode Expert (`public/js/ui.js`, `public/css/style.css`, `#expert-shell`, sélecteur Simple/Expert) après migration de toutes ses fonctions utiles dans les 7 onglets et leurs sections dépliables.
+  - Suppression complète du bouton **Essayer** ; panneau principal simplifié à `[ PARLER ] [ Enregistrer ] [ Restaurer ]` + bouton contextuel `Réessayer` uniquement en cas d'erreur de communication.
+  - Nouvel en-tête compact sur une ligne intégrant le bouton **⚡ Firmware** (accessible en permanence, même hors connexion) avec icône SVG locale.
+- **Application automatique en RAM et correction du timeout `apply_config` (`public/js/configSyncController.js`, `public/js/serialClient.js`, `public/js/diagnostics.js`)** :
+  - Contrôleur centralisé de synchronisation avec validation locale, regroupement (coalescing), debounce configurable, une seule requête en vol, protection contre les réponses obsolètes et différé automatique pendant une interaction vocale active.
+  - Délais adaptés à la nature des commandes (reconnexion TLS/WebSocket VoiceKit jusqu'à 16 s), prise en compte des réponses tardives, récupération contrôlée (`get_status` + `get_config`) sans écrasement du brouillon local et mesure des durées de commandes dans les diagnostics.
+  - États de synchronisation lisibles (`Prêt`, `Mise à jour en cours…`, `Modifications actives`, `Modifications non enregistrées`, `Enregistré`, `Reconnexion en cours…`, `Redémarrage nécessaire`, `Hors connexion`, `Synchronisation impossible`) et disparition automatique des notifications temporaires.
+- **Flasheur Web intégré et outil de packaging (`public/js/firmware/*`, `public/css/firmware.css`, `tools/build-firmware-package.mjs`)** :
+  - Intégration locale de `esptool-js@0.7.1` (Apache-2.0) servie par `server.js` sans CDN, chargement différé à l'ouverture de la fenêtre Firmware.
+  - Processus guidé en 6 étapes avec partage exclusif du port USB (`serialPortCoordinator.js`), détection réelle ESP32-S3, validation SHA-256 et plages mémoire (protection NVS en mode Mise à jour), progression réelle 0–100 % en octets, vérification MD5 et reconnexion `hello`.
+  - Commande développeur `npm run firmware:build` extrayant les offsets vérifiés de PlatformIO et générant les paquets personnels exclusivement dans `firmware-packages/local/` (exclu de Git).
+- **Personnalité, instructions et profils personnalisés (`public/js/simple/*`, `public/js/profiles.js`)** :
+  - Nouvelle formulation naturelle (`Mon assistant est [Oscar, mon assistant personnel ▾].`), menu de profils structuré et bouton `[ + Créer un profil ]`.
+  - Gestion complète des profils personnalisés sur ce PC (création, mise à jour, duplication, renommage, suppression avec confirmation, import/export JSON sans secrets) avec protection des 6 profils d'origine.
+  - Bloc compact d'instructions personnalisées (aligné à gauche, 17 px, max 3 lignes + `Voir la suite` + bouton explicite `✎ Modifier`).
+- **Tests automatisés et documentation** :
+  - Extension de la suite de tests : **31 / 31 tests automatisés PASS** (`npm test`).
+  - Ajout de `docs/V030_MIGRATION_ANALYSIS.md`, `docs/WEB_FLASHER.md`, `docs/FIRMWARE_PACKAGING.md`, `docs/QUICK_TEST_V030.md` et `docs/V030_IMPLEMENTATION_REPORT.md`.
+
+### Notes techniques
+- Firmware CoreS3 inchangé (`v0.1.0.2` / `VoiceKit v0.6.7.2`) : aucun reflashage imposé pour passer à VoiceKit Studio v0.3.0.
+
+## [0.2.0.1] - 2026-12-13
+
+### Corrigé et amélioré (Simple Mode UX Improvements)
+- **Correction de la cascade CSS et des contrastes (`public/css/simple-mode.css`)** :
+  - Remplacement de `.vk-main button` (spécificité `0,1,1`) par `:where(.vk-main) :where(button)` (spécificité `0,0,0`) afin que les paramètres interactifs `.vk-field` (`#E1FF67`), les boutons principaux `.vk-btn-primary` (`#163B36` sur `#E1FF67`), l'onglet actif et les icônes inline conservent leurs couleurs exactes sans `!important`.
+  - Ajout explicite de la classe secondaire `.vk-btn-ghost` sur le bouton **Déconnecter** lors de la connexion USB (`simpleView.js`), garantissant un rendu translucide arrondi et lisible.
+- **Nouvel en-tête compact (`public/index.html`, `public/css/simple-mode.css`)** :
+  - Suppression complète du sélecteur de profil `<select>` de l'en-tête.
+  - Disposition sur une seule ligne (CSS Grid 3 zones : logo + badge `v0.2.0.1` à gauche, `[ Simple | Expert ]` au centre, pastilles `● CoreS3` / `● Wi-Fi` avec RSSI en infobulle + bouton `Connecter` / `Déconnecter` à droite) pour une hauteur cible de 65 à 85 px sur ordinateur.
+- **Sélecteur de profil intégré dans l'onglet Personnalité (`public/js/simple/profileHelper.js`, `sentenceDefinitions.js`, `fieldEditor.js`)** :
+  - Le profil devient le premier mot interactif de la phrase (*« Je veux que mon assistant soit [un conteur ▾]. »*), alimenté par le gestionnaire `profilesManager` existant avec des formulations françaises naturelles et un menu contextuel enrichi (coche `✓`, nom, courte description).
+  - Confirmation in-app uniquement si des modifications manuelles non enregistrées risquent d'être écrasées ; indicateur discret `Profil <nom> modifié` sans jamais altérer les fichiers JSON d'origine ni déclencher d'envoi USB ou de sauvegarde NVS automatique.
+- **Simplification ergonomique de tous les onglets et aide contextuelle `ⓘ`** :
+  - **Conversation** : phrase épurée (fournisseur, langue, voix lisible `Alloy`/`Kore`, écoute réelle, ton) + section dépliable `Style et accent`.
+  - **Écoute** : suppression des termes techniques (`RMS`, `ms`) de la vue principale ; déclenchement unique en texte normal ; filtrage du silence `normal` / `personnalisé` (sans inventer de seuils arbitraires ni écraser les valeurs personnalisées) + section dépliable `Réglages détaillés`.
+  - **Audio** : formulation naturelle sans jargon (`TTS`, `ES7210`, `AW88298`), bouton `Tester le haut-parleur`.
+  - **Actions** : message clair et aperçu non interactif identifié.
+  - **Connexion** : langage naturel adapté à l'état réel ; informations techniques (RSSI, versions, protocole, session, modèles, note `secrets.h`) regroupées dans `Informations techniques`.
+  - **Avancé** : sections dépliables dédiées (`Réglages détaillés du microphone`, `Instructions système`, `Diagnostics`, `Mémoire`, `Journaux`, `Import, export et restauration`) et accès direct au mode Expert.
+  - **Aide contextuelle `ⓘ`** : remplacement des longs paragraphes techniques permanents par un bouton `ⓘ` ouvrant une explication courte avec section `En savoir plus`.
+  - **Langage et pied de page** : tutoiement cohérent dans tout le mode Simple, infobulles précises sur `Essayer` / `Enregistrer` / `Restaurer`, pied de page épuré (`VoiceKit Studio v0.2.0.1 — CalmTechnology`).
+- **Tests automatisés et documentation v0.2.0.1** :
+  - Extension de `tests/interactive-config.test.mjs` : **23/23 tests automatisés passants** (`npm test`).
+  - Création de `docs/QUICK_TEST_V0201.md` (`UX-01` à `UX-06`) et `docs/V0201_IMPLEMENTATION_REPORT.md`.
+
+### Notes techniques
+- Aucune modification du firmware (`v0.1.0.2`), de `VoiceKit v0.6.7.2` ni du protocole USB NDJSON : aucun reflashage du CoreS3 requis.
+
+## [0.2.0] - 2026-12-13
+
+### Ajouté (Interactive Configuration)
+- **Mode Simple par phrases interactives** (affiché par défaut) fidèle à la maquette `docs/mockups/VoiceKit-Studio-v2.html` :
+  - Identité visuelle turquoise sombre (`#08686f` / `#258e92`), accent `#E1FF67`, logo onde sonore, panneaux translucides et dimensions responsives `clamp()` optimisées pour `1920×1080`, `1600×900`, `1366×768` et `1280×720`.
+  - Moteur générique de phrases interactives (`public/js/simple/` : `capabilityResolver.js`, `fieldEditor.js`, `sentenceRenderer.js`, `sentenceDefinitions.js`, `livePanel.js`, `simpleView.js` + `public/css/simple-mode.css`) construit exclusivement avec les API DOM (zéro `innerHTML`, zéro dépendance externe).
+  - 7 onglets synchronisés : **Conversation**, **Personnalité**, **Écoute**, **Audio**, **Actions**, **Connexion** et **Avancé**.
+  - Fenêtres contextuelles (`<dialog>`) ancrées au mot cliqué : listes de sélection, sélecteur de voix filtrable par genre, champs texte et multiligne avec compteur de caractères, curseurs numériques (volume, seuils VAD), fermeture `Échap` et restauration du focus.
+  - Bouton haut-parleur inline à côté de la voix réutilisant `voicePreview.js` pour une lecture réelle sur le CoreS3 (`test_voice`, sans `window.speechSynthesis`).
+  - Panneau **CoreS3 en direct** synchronisé avec les états réels du matériel (`getContextualButtonSpec()`, `computeConfigActionStates()`, onde animée uniquement sur activité réelle, priorité `STOP`).
+- **Double mode `[ Simple ] [ Expert ]`** dans l'en-tête :
+  - Bascule instantanée sans reconnexion USB ni perte de modification ; mémorisation uniquement de la préférence d'affichage dans `localStorage`.
+  - Mode Expert `v0.1.0.2` intégralement conservé.
+- **Protection des réglages hors connexion** : aucune fausse connexion, catalogues locaux identifiés comme non vérifiés hors ligne, et confirmation explicite à la connexion USB si un brouillon local diffère du CoreS3.
+- **Tests automatisés et documentation v0.2.0** :
+  - Ajout de `tests/interactive-config.test.mjs` (19/19 tests automatisés passants au total).
+  - Création de `docs/V020_INTEGRATION_ANALYSIS.md`, `docs/INTERACTIVE_CONFIGURATION.md`, `docs/QUICK_TEST_V020.md` et `docs/V020_IMPLEMENTATION_REPORT.md`.
+
+### Notes techniques
+- Aucune modification du firmware (`v0.1.0.2`) ni de `VoiceKit v0.6.7.2` : aucun reflashage du CoreS3 requis.
+
+## [0.1.0.2] - 2026-12-12
+
+### Amélioré (Simplification de l'ergonomie)
+- **Interface tactile du CoreS3 (`DisplayUI`)** :
+  - Suppression du bouton STOP secondaire permanent ; remplacement par un **unique bouton contextuel centré (296 × 70 px)** partageant la même logique pour l'affichage et le tactile : `PARLER` (vert, prêt), `TERMINER` (bleu, écoute), `ANNULER` (orange, traitement), `STOP` (rouge, réponse), `CONNEXION...` / `INDISPONIBLE` (gris désactivé), et `REESSAYER` en cas d'erreur uniquement si la récupération est réellement disponible.
+  - Suppression des informations techniques internes sur l'écran principal (`RESTITUTION_EN_COURS`, identifiants internes d'états, session redondante), conservées dans les diagnostics Web.
+  - Conservation de l'anti-rebond, de la protection contre les doubles captures et du mécanisme d'interruption prioritaire `STOP` sans déclenchement d'état suivant sur doigt maintenu.
+- **Bandeau supérieur unifié dans l'interface Web** :
+  - Bandeau fixe (sticky) commun à toutes les rubriques avec trois commandes globales : **Essayer** (bleu), **Enregistrer** (vert) et **Restaurer** (neutre avec bordure, confirmation uniquement si des modifications non enregistrées vont être perdues), visuellement séparées du bouton **Connecter / Déconnecter**.
+  - Suppression des boutons redondants (`Appliquer`, `Appliquer les paramètres vocaux`, `Appliquer le fournisseur sur le CoreS3`, `Appliquer temporairement`, `Appliquer les réglages audio`, `Enregistrer durablement`, `Enregistrer le profil actif sur le CoreS3`).
+  - Indicateur d'état unique sans jargon technique (`Hors connexion`, `Modifications en attente`, `Essai en cours`, `Configuration enregistrée`, `Synchronisation nécessaire`, `Redémarrage nécessaire`) et désactivation automatique des boutons sans effet.
+- **Page Voix et langue** :
+  - Bouton unique **« Écouter sur le CoreS3 »** orchestrant de manière événementielle l'application temporaire des seuls paramètres vocaux modifiés (sans toucher aux modifications en attente dans les autres rubriques et sans écriture permanente), l'attente effective de la disponibilité de la session (sans délai arbitraire), puis la lecture (`Préparation de la voix…` → `Lecture en cours…`) avec interruption immédiate possible.
+  - Remplacement des badges répétés « Directive textuelle » par une information synthétique accompagnée d'une rubrique repliable « En savoir plus ».
+- **Aperçu CoreS3 en direct dans le navigateur** :
+  - Harmonisation complète avec le bouton contextuel unique du CoreS3 (`PARLER`, `TERMINER`, `ANNULER`, `STOP`), opérationnel dans le navigateur et synchronisé en temps réel avec l'appareil, avec suppression des commandes de conversation redondantes.
+- **Tests automatisés et plan de validation** :
+  - Ajout des tests automatisés UX et non-régression dans `tests/voicekit-studio.test.mjs` et des tests matériels ciblés `UX-01` à `UX-05` dans `docs/TEST_PLAN.md`.
+
+## [0.1.0.1] - 2026-12-12
+
+### Corrigé (Correctif QUICK-03)
+- **Normalisation canonique des fournisseurs et énumérations VoiceKit** : ajout de fonctions centralisées (`ProfileManager::normalizeProvider`, `normalizeLanguage`, `normalizeStyle`, `normalizeTone`, `normalizeConfig` côté firmware ; `normalizeProvider`, `normalizeLanguage`, `normalizeStyle`, `normalizeTone` côté navigateur) imposant la représentation canonique unique `gemini` / `openai` et refusant explicitement tout fournisseur inconnu.
+- **Correction du callback `onProfileApplied()`** : conversion systématique du retour majuscule de VoiceKit (`GEMINI` / `OPENAI`) vers `gemini` / `openai`, éliminant le faux message `"Cle API manquante pour le fournisseur actif."`.
+- **Synchronisation des configurations actives (RAM uniquement, sans écriture NVS automatique)** : synchronisation de `ConfigManager::getActiveConfig()`, `VoiceController::currentConfig_`, du fournisseur effectif VoiceKit et du navigateur lors du basculement de secours au démarrage, des callbacks `onProfileApplied`, des rollbacks et des changements de profil.
+- **Préservation du fournisseur, de la voix et du modèle lors d'un changement de volume** : une modification du volume ou du mode muet ne modifie jamais le fournisseur, la voix ni le modèle.
+- **Fiabilisation des tests audio** :
+  - `testTone()` fonctionne indépendamment des clés API, du Wi-Fi et de la session IA, et maintient le volume cible pendant toute la durée du bip (restauration différée non bloquante dans `update()`).
+  - `testVoice()` vérifie dans l'ordre l'initialisation VoiceKit, le texte, le Wi-Fi, l'absence de reconnexion en cours (`RECONNECTING`), le fournisseur effectif normalisé, la clé API correspondante et la disponibilité réelle de la session (`SESSION_NOT_READY`) sans jamais signaler une clé manquante pour un problème de session.
+- **Diagnostics exploitables (sans secrets, compatibles NDJSON)** : ajout des traces `[CONFIG]`, `[VOICE]`, `[KEYS]`, `[SESSION]` et `[TTS]`.
+- **Tests de non-régression** : couverture automatisée ajoutée dans `tests/voicekit-studio.test.mjs` (variantes de casse, fournisseur inconnu, 1 ou 2 clés disponibles, volume après profil, synchronisation après changement de fournisseur et cohabitation NDJSON).
+
+## [0.1.0] - 2026-12-12
+
+### Ajouté
+- Firmware PlatformIO autonome pour M5Stack CoreS3 basé sur **VoiceKit v0.6.7.2** (`VoxCoreVoice` + `VoiceInteractionController` + `VoiceCaptureValidator`).
+- Interface tactile autonome 320×240 (M5GFX, orientation paysage native rotation `0`) utilisable sans PC ni USB.
+- Protocole USB bidirectionnel **NDJSON v1** (15 commandes + 11 événements asynchrones, priorité immédiate `STOP`, séparation des logs firmware).
+- Persistance NVS (`Preferences`) avec séparation stricte Édition / RAM / Enregistré, validation avant écriture et vérification par relecture.
+- Serveur local Node.js natif (`127.0.0.1:3000`, zéro dépendance externe, zéro CDN) et lanceur Windows `start.bat`.
+- Interface Web 3 zones en français (Tableau de bord, Intelligence artificielle, Voix et langue, Personnalité, Audio, Interaction, Profils, Diagnostics + CoreS3 en direct).
+- 6 profils JSON préconfigurés sans secrets (Oscar, English Teacher, Traducteur, Assistant scientifique, Conteur, Personnalisé).
+- Suite de tests automatisés Node.js (`tests/voicekit-studio.test.mjs`).
+- Documentation complète (`README.md`, `docs/REUSE_ANALYSIS.md`, `docs/ARCHITECTURE.md`, `docs/PROTOCOL.md`, `docs/TEST_PLAN.md`).
