@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutoriel — Démarrer avec VoiceKit Assistant</title>
+  <style>
+    :root {
+      --bg: #0a1217;
+      --bg-grad: radial-gradient(circle at 18% 0%, #13242d 0%, #0a1217 55%);
+      --surface: #111b21;
+      --surface-alt: #16232b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(216, 245, 85, 0.35);
+      --text: #edf2f4;
+      --text-muted: #9fb0ba;
+      --accent: #d8f555;
+      --accent-dark: #0c1419;
+      --accent-soft: rgba(216, 245, 85, 0.12);
+      --info-bg: rgba(56, 189, 248, 0.1);
+      --info-border: rgba(56, 189, 248, 0.35);
+      --warn-bg: rgba(245, 158, 11, 0.1);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 18, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+
+    .brand-bars span {
+      display: block;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    .brand-bars span:nth-child(1) { height: 8px; }
+    .brand-bars span:nth-child(2) { height: 18px; }
+    .brand-bars span:nth-child(3) { height: 12px; }
+    .brand-bars span:nth-child(4) { height: 20px; }
+    .brand-bars span:nth-child(5) { height: 10px; }
+
+    .brand-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 36px 28px 80px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .toc {
+      position: sticky;
+      top: 84px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .toc-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toc a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .toc a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      opacity: 0.75;
+    }
+
+    /* Main content */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, var(--surface) 0%, #14222a 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 68ch;
+    }
+
+    .prereq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .prereq-item {
+      background: rgba(10, 18, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .prereq-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .prereq-item span {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+
+    /* Step sections */
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      scroll-margin-top: 84px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .step-badge {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .step h2 {
+      font-size: 1.35rem;
+      letter-spacing: -0.015em;
+    }
+
+    .step p {
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .step p strong,
+    .step li strong {
+      color: var(--text);
+    }
+
+    .step ol,
+    .step ul {
+      padding-left: 22px;
+      margin-bottom: 18px;
+      color: var(--text-muted);
+    }
+
+    .step li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .ui-pill {
+      display: inline-block;
+      font-size: 0.86em;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .ui-link {
+      color: var(--accent);
+      border-bottom: 1px dashed rgba(216, 245, 85, 0.6);
+      font-weight: 500;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .callout.tip {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+    }
+
+    .callout.info {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+    }
+
+    .callout.warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* Figures */
+    figure {
+      margin-top: 18px;
+      background: #070d11;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      transition: opacity 0.15s ease;
+    }
+
+    figure img:hover {
+      opacity: 0.94;
+    }
+
+    figcaption {
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .zoom-hint {
+      font-size: 0.76rem;
+      color: var(--accent);
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .mini-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .mini-card h3 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .mini-card p {
+      font-size: 0.88rem;
+      margin-bottom: 0;
+    }
+
+    footer {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 28px 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 10, 14, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(1400px, 95vw);
+      max-height: 82vh;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    .lightbox-caption {
+      margin-top: 14px;
+      color: var(--text);
+      font-size: 0.94rem;
+      text-align: center;
+      max-width: 80ch;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .lightbox-close:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 20px 16px 60px;
+        gap: 24px;
+      }
+      .toc {
+        position: static;
+      }
+      .toc nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .step, .hero {
+        padding: 22px;
+      }
+    }
+
+    @media print {
+      .topbar, .toc, .zoom-hint, .lightbox { display: none !important; }
+      body { background: #fff; color: #111; }
+      .layout { display: block; padding: 0; }
+      .step, .hero { background: #fff; border: 1px solid #ddd; break-inside: avoid; margin-bottom: 20px; }
+      .step p, .step li, figcaption { color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </span>
+        VoiceKit Assistant
+      </div>
+      <span class="brand-tag">Tutoriel complet · v0.1.0</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Sommaire">
+      <div class="toc-title">Sommaire</div>
+      <nav id="tocNav">
+        <a href="#prerequis"><span class="toc-num">00</span> Prérequis & éditions</a>
+        <a href="#etape-1"><span class="toc-num">01</span> Connecter le CoreS3</a>
+        <a href="#etape-2"><span class="toc-num">02</span> Installer le firmware</a>
+        <a href="#etape-3"><span class="toc-num">03</span> Configurer Wi-Fi & IA</a>
+        <a href="#etape-4"><span class="toc-num">04</span> Personnaliser l'assistant</a>
+        <a href="#etape-5"><span class="toc-num">05</span> Parler à l'assistant</a>
+        <a href="#etape-6"><span class="toc-num">06</span> Gérer le CoreS3 & profils</a>
+        <a href="#etape-7"><span class="toc-num">07</span> Gérer ses clés API</a>
+        <a href="#etape-8"><span class="toc-num">08</span> Maintenance & audio</a>
+        <a href="#etape-9"><span class="toc-num">09</span> Dépannage & sécurité</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <!-- HERO -->
+      <section class="hero" id="prerequis">
+        <div class="hero-eyebrow">Guide pas à pas · Sans programmation</div>
+        <h1>Créez votre assistant vocal IA sur M5Stack CoreS3</h1>
+        <p>
+          <strong>VoiceKit Assistant</strong> vous permet d'installer le firmware, configurer le Wi-Fi,
+          personnaliser la voix et la personnalité de votre assistant (OpenAI Realtime ou Google Gemini Live),
+          puis d'utiliser votre <strong>M5Stack CoreS3 en autonomie</strong>, sans ordinateur.
+        </p>
+
+        <div class="prereq-grid">
+          <div class="prereq-item">
+            <strong>M5Stack CoreS3</strong>
+            <span>Avec un câble USB-C <em>de données</em> relié à l'ordinateur.</span>
+          </div>
+          <div class="prereq-item">
+            <strong>Chrome ou Edge</strong>
+            <span>Nécessaire pour la communication USB directe (Web Serial).</span>
+          </div>
+          <div class="prereq-item">
+            <strong>Wi-Fi 2,4 GHz</strong>
+            <span>Avec accès Internet (le CoreS3 n'utilise pas la bande 5 GHz).</span>
+          </div>
+          <div class="prereq-item">
+            <strong>1 clé API IA</strong>
+            <span>Google Gemini ou OpenAI — une seule suffit pour commencer.</span>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top: 20px; margin-bottom: 0;">
+          <div class="mini-card">
+            <h3>Web Edition (recommandée)</h3>
+            <p>Ouvrez simplement l'application HTTPS dans Chrome ou Edge — aucune installation locale n'est requise.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Local Edition</h3>
+            <p>Double-cliquez sur <code>start.bat</code> (ou exécutez <code>npm start</code>) puis ouvrez <code>http://127.0.0.1:3001</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 1 -->
+      <section class="step" id="etape-1">
+        <div class="step-header">
+          <span class="step-badge">1</span>
+          <h2>Brancher et connecter votre CoreS3</h2>
+        </div>
+        <ol>
+          <li>Ouvrez VoiceKit Assistant dans <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong>.</li>
+          <li>Si besoin, choisissez la langue de l'interface en haut à droite (<strong>FR / EN</strong>).</li>
+          <li>Branchez votre M5Stack CoreS3 en USB-C puis cliquez sur <span class="ui-pill">Connecter mon CoreS3</span>.</li>
+          <li>Dans la fenêtre du navigateur qui s'ouvre, sélectionnez le port USB de votre CoreS3 et validez.</li>
+        </ol>
+        <div class="callout tip">
+          <span class="callout-title">Reconnexion automatique</span>
+          Cette autorisation USB n'est demandée qu'une seule fois. Lors des visites suivantes, VoiceKit Assistant reconnaît et reconnecte automatiquement votre CoreS3 dès qu'il est branché.
+        </div>
+        <figure>
+          <img src="../tests/e2e-web/screenshots/web-home-1920.png" alt="Écran d'accueil de VoiceKit Assistant" />
+          <figcaption>
+            <span>Écran d'accueil : bouton de connexion USB et accès rapide à l'installation du firmware.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 2 -->
+      <section class="step" id="etape-2">
+        <div class="step-header">
+          <span class="step-badge">2</span>
+          <h2>Installer le firmware VoiceKit (première utilisation)</h2>
+        </div>
+        <p>
+          Si votre CoreS3 est neuf ou contient un autre programme, il faut d'abord y installer le firmware VoiceKit Assistant.
+          Tout se fait directement depuis le navigateur, sans installer PlatformIO ni Arduino IDE.
+        </p>
+        <ol>
+          <li>Cliquez sur <strong>Installer ou récupérer VoiceKit</strong> (sur l'écran d'accueil ou dans l'en-tête <em>Installation &amp; récupération</em>).</li>
+          <li>Cliquez sur <span class="ui-pill">Installer VoiceKit</span> et patientez pendant le flashage (environ 1 minute).</li>
+          <li>Une fois terminé, le CoreS3 redémarre automatiquement et se reconnecte à l'application.</li>
+        </ol>
+        <figure>
+          <img src="../tests/e2e-web/screenshots/web-install-1366.png" alt="Fenêtre d'installation du firmware VoiceKit" />
+          <figcaption>
+            <span>Installation ou récupération du firmware en un clic depuis Chrome ou Edge.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 3 -->
+      <section class="step" id="etape-3">
+        <div class="step-header">
+          <span class="step-badge">3</span>
+          <h2>Configurer le Wi-Fi et le service IA</h2>
+        </div>
+        <p>
+          Lors de la première mise en service, la page <strong>Préparons votre assistant</strong> vous guide étape par étape sur un seul écran :
+        </p>
+        <ol>
+          <li>Vérifiez que les deux premiers voyants sont verts (<strong>CoreS3 connecté</strong> et <strong>VoiceKit installé</strong>).</li>
+          <li>Dans le bloc <strong>Wi-Fi</strong>, sélectionnez votre réseau <strong>2,4 GHz</strong> dans la liste (ou cliquez sur <em>Saisir le nom manuellement</em>).</li>
+          <li>Entrez le mot de passe Wi-Fi et cliquez sur <strong>Se connecter</strong>.</li>
+          <li>En bas de la page, renseignez votre clé API <strong>Google Gemini</strong> ou <strong>OpenAI</strong> (une seule suffit) et validez.</li>
+        </ol>
+        <figure>
+          <img src="../tests/e2e-web/screenshots/web-setup-1366.png" alt="Page de configuration initiale Préparons votre assistant" />
+          <figcaption>
+            <span>Écran de configuration guidée : sélection du réseau Wi-Fi 2,4 GHz et validation des services IA.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 4 -->
+      <section class="step" id="etape-4">
+        <div class="step-header">
+          <span class="step-badge">4</span>
+          <h2>Personnaliser votre assistant vocal</h2>
+        </div>
+        <p>
+          Une fois configuré, l'onglet <strong>Mon assistant</strong> s'ouvre. La configuration se lit comme une phrase naturelle :
+          <strong>cliquez sur n'importe quel mot surligné en jaune-vert</strong> pour le modifier :
+        </p>
+        <ul>
+          <li><span class="ui-link">Oscar</span> : choisissez ou renommez votre assistant.</li>
+          <li><span class="ui-link">OpenAI</span> (ou Gemini) : basculez instantanément de fournisseur IA.</li>
+          <li><span class="ui-link">français (Suisse)</span> et <span class="ui-link">Alloy</span> : réglez la langue et la voix (l'icône haut-parleur permet d'écouter un aperçu).</li>
+          <li><span class="ui-link">65 %</span> : ajustez le volume du haut-parleur du CoreS3.</li>
+          <li><span class="ui-link">amical</span> et <span class="ui-link">concis</span> : définissez le ton et la longueur des réponses.</li>
+          <li><span class="ui-link">Instructions personnalisées</span> : ajoutez un rôle précis (professeur d'anglais, traducteur, conteur, etc.).</li>
+        </ul>
+        <div class="callout tip">
+          <span class="callout-title">Sauvegarde automatique sur le CoreS3</span>
+          Chaque modification est automatiquement enregistrée dans la mémoire interne (NVS) du CoreS3 au bout de 2 secondes.
+        </div>
+        <figure>
+          <img src="../tests/e2e-web/screenshots/web-assistant-1920.png" alt="Onglet Mon assistant avec phrase interactive et aperçu CoreS3" />
+          <figcaption>
+            <span>Onglet « Mon assistant » : tous les paramètres clés se règlent directement dans la phrase interactive.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 5 -->
+      <section class="step" id="etape-5">
+        <div class="step-header">
+          <span class="step-badge">5</span>
+          <h2>Tester la conversation et passer en autonomie</h2>
+        </div>
+        <ol>
+          <li>Cliquez sur <span class="ui-pill">🎙 PARLER</span> (ou touchez directement l'écran de votre CoreS3).</li>
+          <li>L'aperçu passe à <strong>Je vous écoute…</strong> : posez votre question à voix haute.</li>
+          <li>Cliquez sur <span class="ui-pill">TERMINER</span> (ou laissez la détection de silence conclure) pour entendre la réponse de votre assistant.</li>
+        </ol>
+        <div class="callout info">
+          <span class="callout-title">Utilisation autonome sans ordinateur</span>
+          Dès que votre assistant vous répond correctement, vous pouvez débrancher le câble USB de l'ordinateur : votre CoreS3 conserve le Wi-Fi, la clé API et tous vos réglages et fonctionne sur batterie ou chargeur USB.
+        </div>
+        <figure>
+          <img src="../tests/e2e-web/screenshots/web-conversation-1366.png" alt="Conversation vocale active sur Mon assistant" />
+          <figcaption>
+            <span>Écoute en cours : l'onde sonore s'anime et le bouton « TERMINER » permet d'envoyer la requête immédiatement.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 6 -->
+      <section class="step" id="etape-6">
+        <div class="step-header">
+          <span class="step-badge">6</span>
+          <h2>Gérer votre CoreS3 et vos profils d'assistants</h2>
+        </div>
+        <p>
+          Cliquez sur <strong>Mon CoreS3</strong> dans la barre de navigation supérieure pour accéder au tableau de bord complet de votre appareil :
+        </p>
+        <ul>
+          <li><strong>Connexions</strong> : déconnecter proprement l'USB, changer de réseau Wi-Fi et vérifier la qualité de réception.</li>
+          <li><strong>Services IA</strong> : voir quels fournisseurs sont prêts, modifier une clé ou en ajouter une seconde (OpenAI et Gemini peuvent coexister).</li>
+          <li><strong>Mes assistants</strong> : basculer entre vos profils enregistrés, <strong>Créer un assistant</strong> ou <strong>Gérer mes assistants</strong>.</li>
+        </ul>
+        <figure>
+          <img src="../tests/e2e/screenshots/v051-04-cores3.png" alt="Onglet Mon CoreS3 — Connexions, Services IA et Mes assistants" />
+          <figcaption>
+            <span>Vue d'ensemble « Mon CoreS3 » : connexions, services IA, gestion des profils et sections techniques repliables.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 7 -->
+      <section class="step" id="etape-7">
+        <div class="step-header">
+          <span class="step-badge">7</span>
+          <h2>Ajouter ou remplacer une clé API</h2>
+        </div>
+        <p>
+          Depuis <strong>Mon CoreS3 → Services IA</strong>, cliquez sur <strong>Ajouter</strong> ou <strong>Modifier</strong> en face d'OpenAI ou de Gemini :
+        </p>
+        <ol>
+          <li>Si vous n'avez pas encore de clé, utilisez le lien officiel <strong>Obtenir une clé →</strong>.</li>
+          <li>Collez votre clé API dans le champ dédié puis cliquez sur <span class="ui-pill">Vérifier et enregistrer</span>.</li>
+          <li>La clé est validée puis écrite directement dans la mémoire interne de votre CoreS3. Par sécurité, elle n'est <strong>jamais réaffichée</strong> ensuite.</li>
+        </ol>
+        <figure>
+          <img src="../tests/e2e/screenshots/v051-06-provider-editor.png" alt="Fenêtre de modification de la clé API OpenAI" />
+          <figcaption>
+            <span>Éditeur de clé API : vérification immédiate, enregistrement exclusif sur le CoreS3 et suppression possible à tout moment.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 8 -->
+      <section class="step" id="etape-8">
+        <div class="step-header">
+          <span class="step-badge">8</span>
+          <h2>Maintenance, mises à jour et tests audio</h2>
+        </div>
+        <p>
+          En bas de la page <strong>Mon CoreS3</strong>, dépliez la section <strong>Maintenance et mises à jour</strong> pour accéder aux outils utiles au quotidien :
+        </p>
+        <ul>
+          <li>Vérifier en un coup d'œil les versions installées (Application Web, Firmware du CoreS3 et Bibliothèque VoiceKit).</li>
+          <li><strong>Rechercher, réinstaller ou récupérer le firmware</strong> en cas de nouvelle version.</li>
+          <li><strong>Redémarrer le CoreS3</strong> à distance sans toucher au matériel.</li>
+          <li><strong>Tester le haut-parleur</strong> ou appliquer les <strong>Réglages micro recommandés</strong> (durée max et seuil de silence).</li>
+        </ul>
+        <figure>
+          <img src="../tests/e2e/screenshots/v051-07-maintenance-open.png" alt="Section Maintenance et mises à jour ouverte" />
+          <figcaption>
+            <span>Panneau « Maintenance et mises à jour » : versions, mise à jour firmware, redémarrage et calibration audio.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ÉTAPE 9 -->
+      <section class="step" id="etape-9">
+        <div class="step-header">
+          <span class="step-badge">9</span>
+          <h2>Dépannage rapide et confidentialité</h2>
+        </div>
+
+        <h3 style="font-size: 1.05rem; margin-bottom: 8px;">Si le port USB est occupé</h3>
+        <p>
+          Si l'accueil indique <em>« Votre CoreS3 est peut-être utilisé par une autre application »</em>, fermez tout autre programme susceptible de lire le port série (un second onglet VoiceKit Assistant, PlatformIO, Arduino IDE ou un moniteur série), puis cliquez sur <span class="ui-pill">Réessayer</span>.
+        </p>
+        <figure>
+          <img src="../tests/e2e/screenshots/v052-05-port-busy.png" alt="Message de port série occupé avec bouton Réessayer" />
+          <figcaption>
+            <span>Détection automatique d'un port USB occupé, avec actions rapides « Réessayer » ou « Choisir un autre appareil ».</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+
+        <h3 style="font-size: 1.05rem; margin: 26px 0 8px;">Où sont stockés vos identifiants ?</h3>
+        <p>
+          VoiceKit Assistant applique une architecture <strong>zéro stockage serveur et zéro stockage navigateur</strong> : votre mot de passe Wi-Fi et vos clés API transitent uniquement par le câble USB vers la mémoire interne de votre CoreS3. Vous pouvez consulter ces garanties à tout moment via le lien <strong>Confidentialité</strong> en pied de page.
+        </p>
+        <figure>
+          <img src="../tests/e2e-web/screenshots/web-privacy-1366.png" alt="Fenêtre Confidentialité et sécurité" />
+          <figcaption>
+            <span>Engagement de confidentialité : communication USB directe, autorisation Web Serial révocable et aucun stockage navigateur.</span>
+            <span class="zoom-hint">Cliquer pour agrandir</span>
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Tutoriel VoiceKit Assistant v0.1.0 — CalmTechnology · Cliquez sur n'importe quelle capture pour l'afficher en grand.
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lbClose">✕ Fermer (Échap)</button>
+    <img id="lbImg" src="" alt="" />
+    <div class="lightbox-caption" id="lbCaption"></div>
+  </div>
+
+  <script>
+    // Lightbox on figure images
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCaption = document.getElementById("lbCaption");
+
+    document.querySelectorAll("figure img").forEach((img) => {
+      img.addEventListener("click", () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        const cap = img.closest("figure")?.querySelector("figcaption span");
+        lbCaption.textContent = cap ? cap.textContent : img.alt;
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+    });
+
+    // Active TOC link on scroll
+    const tocLinks = [...document.querySelectorAll("#tocNav a")];
+    const sections = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = "#" + entry.target.id;
+            tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
+          }
+        });
+      },
+      { rootMargin: "-20% 0px -65% 0px" }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+  </script>
+</body>
+</html>
