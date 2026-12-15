@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceKit-Assistant — Galerie des captures d'écran</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-hover: #1a2335;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(99, 102, 241, 0.55);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --badge-desktop: #38bdf8;
+      --badge-usb: #f59e0b;
+      --badge-web: #34d399;
+      --badge-settings: #c084fc;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .search-box {
+      position: relative;
+      width: 280px;
+      max-width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px 8px 34px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box::before {
+      content: "⌕";
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-active);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #070a10;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .card:hover .thumb-wrap img {
+      transform: scale(1.025);
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .badge.main { background: rgba(56, 189, 248, 0.14); color: var(--badge-desktop); }
+    .badge.settings { background: rgba(192, 132, 252, 0.14); color: var(--badge-settings); }
+    .badge.usb { background: rgba(245, 158, 11, 0.14); color: var(--badge-usb); }
+    .badge.web { background: rgba(52, 211, 153, 0.14); color: var(--badge-web); }
+    .badge.variants { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    .card-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 14, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-header {
+      width: 100%;
+      max-width: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 16px;
+    }
+
+    .lightbox-meta h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .lightbox-meta p {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .lightbox-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 1400px;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: calc(100vh - 130px);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      object-fit: contain;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(19, 25, 38, 0.85);
+      color: #fff;
+      border: 1px solid var(--border);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent);
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .nav-btn.prev { left: 10px; }
+    .nav-btn.next { right: 10px; }
+
+    @media (max-width: 640px) {
+      header { padding: 14px 16px; }
+      main { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-row">
+        <h1>
+          VoiceKit-Assistant — Captures d'écran
+          <span class="count-pill" id="countPill">36 images</span>
+        </h1>
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="Filtrer par nom ou écran..." />
+        </div>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-cat="all">Toutes</button>
+        <button class="filter-btn" data-cat="main">Écrans principaux</button>
+        <button class="filter-btn" data-cat="settings">Réglages & Maintenance</button>
+        <button class="filter-btn" data-cat="usb">Connexion USB / CoreS3</button>
+        <button class="filter-btn" data-cat="web">Version Web</button>
+        <button class="filter-btn" data-cat="variants">Variantes 1366 / 1920 / 2560</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="emptyState">Aucune capture ne correspond à ce filtre.</div>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-header">
+      <div class="lightbox-meta">
+        <h2 id="lbTitle"></h2>
+        <p id="lbPath"></p>
+      </div>
+      <div class="lightbox-actions">
+        <span class="count-pill" id="lbCounter"></span>
+        <button class="icon-btn" id="lbOpenRaw" title="Ouvrir l'image brute">Ouvrir</button>
+        <button class="icon-btn" id="lbClose" title="Fermer (Échap)">✕ Fermer</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <button class="nav-btn prev" id="lbPrev" aria-label="Précédent">‹</button>
+      <img id="lbImg" src="" alt="" />
+      <button class="nav-btn next" id="lbNext" aria-label="Suivant">›</button>
+    </div>
+  </div>
+
+  <script>
+    const SCREENSHOTS = [
+      // Écrans principaux
+      { title: "Accueil", cat: "main", label: "Principal", src: "../tests/e2e/screenshots/v051-01-home.png" },
+      { title: "Assistant", cat: "main", label: "Principal", src: "../tests/e2e/screenshots/v051-02-assistant.png" },
+      { title: "Assistant en conversation", cat: "main", label: "Principal", src: "../tests/e2e/screenshots/v051-03-assistant-talking.png" },
+      { title: "Vue CoreS3", cat: "main", label: "Principal", src: "../tests/e2e/screenshots/v051-04-cores3.png" },
+      { title: "Configuration initiale (Setup 1920)", cat: "main", label: "Principal", src: "../tests/e2e/screenshots/after-setup-1920.png" },
+
+      // Réglages & Maintenance
+      { title: "Éditeur Wi-Fi", cat: "settings", label: "Réglages", src: "../tests/e2e/screenshots/v051-05-wifi-editor.png" },
+      { title: "Éditeur Provider / IA", cat: "settings", label: "Réglages", src: "../tests/e2e/screenshots/v051-06-provider-editor.png" },
+      { title: "Panneau Maintenance", cat: "settings", label: "Réglages", src: "../tests/e2e/screenshots/v051-07-maintenance-open.png" },
+      { title: "Panneau Diagnostic", cat: "settings", label: "Réglages", src: "../tests/e2e/screenshots/v051-08-diagnostic-open.png" },
+
+      // États USB / CoreS3 (v052)
+      { title: "USB — En attente", cat: "usb", label: "USB / CoreS3", src: "../tests/e2e/screenshots/v052-01-waiting.png" },
+      { title: "USB — Indice d'autorisation", cat: "usb", label: "USB / CoreS3", src: "../tests/e2e/screenshots/v052-02-permission-hint.png" },
+      { title: "USB — Connexion en cours", cat: "usb", label: "USB / CoreS3", src: "../tests/e2e/screenshots/v052-03-connecting.png" },
+      { title: "USB — Prêt (auto-connecté)", cat: "usb", label: "USB / CoreS3", src: "../tests/e2e/screenshots/v052-04-ready-auto.png" },
+      { title: "USB — Port occupé", cat: "usb", label: "USB / CoreS3", src: "../tests/e2e/screenshots/v052-05-port-busy.png" },
+      { title: "USB — Sélecteur multi-ports", cat: "usb", label: "USB / CoreS3", src: "../tests/e2e/screenshots/v052-06-multi-picker.png" },
+      { title: "USB — Débranché / déconnecté", cat: "usb", label: "USB / CoreS3", src: "../tests/e2e/screenshots/v052-07-disconnected-unplug.png" },
+
+      // Version Web
+      { title: "Web — Accueil (1920)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-home-1920.png" },
+      { title: "Web — Accueil (1366)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-home-1366.png" },
+      { title: "Web — Assistant (1920)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-assistant-1920.png" },
+      { title: "Web — Assistant (1366)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-assistant-1366.png" },
+      { title: "Web — Conversation (1366)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-conversation-1366.png" },
+      { title: "Web — CoreS3 (1920)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-cores3-1920.png" },
+      { title: "Web — CoreS3 (1366)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-cores3-1366.png" },
+      { title: "Web — Setup (1366)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-setup-1366.png" },
+      { title: "Web — Installation (1366)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-install-1366.png" },
+      { title: "Web — Confidentialité (1366)", cat: "web", label: "Web", src: "../tests/e2e-web/screenshots/web-privacy-1366.png" },
+
+      // Variantes de résolutions & after-*
+      { title: "Assistant (1366)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/v051-02-assistant-1366.png" },
+      { title: "Assistant (2560)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/v051-02-assistant-2560.png" },
+      { title: "CoreS3 (1366)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/v051-04-cores3-1366.png" },
+      { title: "After — Accueil (1920)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/after-home-1920.png" },
+      { title: "After — Accueil (1366)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/after-home-1366.png" },
+      { title: "After — Setup (1366)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/after-setup-1366.png" },
+      { title: "After — Studio (1920)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/after-studio-1920.png" },
+      { title: "After — Studio (1366)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/after-studio-1366.png" },
+      { title: "After — Studio Talking (1920)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/after-studio-talking-1920.png" },
+      { title: "After — Studio Talking (1366)", cat: "variants", label: "Variante", src: "../tests/e2e/screenshots/after-studio-talking-1366.png" }
+    ];
+
+    let activeCat = "all";
+    let query = "";
+    let filtered = [...SCREENSHOTS];
+    let currentIndex = 0;
+
+    const grid = document.getElementById("grid");
+    const emptyState = document.getElementById("emptyState");
+    const countPill = document.getElementById("countPill");
+    const searchInput = document.getElementById("searchInput");
+    const filters = document.getElementById("filters");
+
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbTitle = document.getElementById("lbTitle");
+    const lbPath = document.getElementById("lbPath");
+    const lbCounter = document.getElementById("lbCounter");
+
+    function render() {
+      const q = query.trim().toLowerCase();
+      filtered = SCREENSHOTS.filter((item) => {
+        const matchCat = activeCat === "all" || item.cat === activeCat;
+        const matchQuery = !q || item.title.toLowerCase().includes(q) || item.src.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      countPill.textContent = `${filtered.length} image${filtered.length > 1 ? "s" : ""}`;
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      filtered.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const fileName = item.src.split("/").pop();
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <img src="${item.src}" alt="${item.title}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <span class="card-title">${item.title}</span>
+              <span class="badge ${item.cat}">${item.label}</span>
+            </div>
+            <div class="card-file">${fileName}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => openLightbox(idx));
+        grid.appendChild(card);
+      });
+    }
+
+    function openLightbox(idx) {
+      currentIndex = idx;
+      updateLightbox();
+      lightbox.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function updateLightbox() {
+      const item = filtered[currentIndex];
+      if (!item) return;
+      lbImg.src = item.src;
+      lbImg.alt = item.title;
+      lbTitle.textContent = item.title;
+      lbPath.textContent = item.src.replace(/^\.\.\//, "");
+      lbCounter.textContent = `${currentIndex + 1} / ${filtered.length}`;
+    }
+
+    function step(delta) {
+      if (!filtered.length) return;
+      currentIndex = (currentIndex + delta + filtered.length) % filtered.length;
+      updateLightbox();
+    }
+
+    filters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      filters.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      render();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      query = e.target.value;
+      render();
+    });
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => step(-1));
+    document.getElementById("lbNext").addEventListener("click", () => step(1));
+    document.getElementById("lbOpenRaw").addEventListener("click", () => {
+      const item = filtered[currentIndex];
+      if (item) window.open(item.src, "_blank");
+    });
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+
+    render();
+  </script>
+</body>
+</html>
