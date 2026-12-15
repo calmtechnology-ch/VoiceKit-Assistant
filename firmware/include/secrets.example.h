@@ -1,7 +1,7 @@
 #pragma once
 
 // =============================================================================
-// VoiceKit-Studio — Exemple de configuration des identifiants (secrets.example.h)
+// VoiceKit-Assistant — Exemple de configuration des identifiants (secrets.example.h)
 // =============================================================================
 // 1. Copiez ce fichier en "firmware/include/secrets.h".
 // 2. Renseignez vos propres identifiants Wi-Fi et clés API.

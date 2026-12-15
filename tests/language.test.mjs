@@ -107,7 +107,7 @@ test('Switching the UI preserves the same nodes and restores French after a dyna
   const set = installLanguageSwitch(null, lang => set(lang === 'en' ? 'en-US' : 'fr-CH'));
   buttons[1].click();
   assert.equal(readLocale(), 'en-US');
-  assert.equal(card.getAttribute('aria-label'), 'Welcome to VoiceKit Studio');
+  assert.equal(card.getAttribute('aria-label'), 'Welcome to VoiceKit Assistant');
   assert.match(body.textContent, /Connect my CoreS3/);
   const note = new Element();
   note.textContent = 'Votre CoreS3 a été déconnecté.';

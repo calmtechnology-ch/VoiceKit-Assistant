@@ -1,5 +1,5 @@
 /**
- * Contrôleur principal — VoiceKit Studio v0.5.0 « Simplicité ».
+ * Contrôleur principal — VoiceKit Assistant v0.1.0.
  *
  * - 3 vues automatiques déterminées par l'état réel du CoreS3 : Accueil, Configuration, Studio
  * - Détection automatique (CAS A à CAS E) sans flashage automatique ni faux négatif sur silence série
@@ -156,7 +156,7 @@ function syncSetupDisplay() {
   if (!locale || state.connectionState !== 'connected' || !state.capabilities) return;
   const language = locale.slice(0, 2);
   if (!state.capabilities.supportsDisplayLanguage) {
-    if (language === 'en') showToast('warning', 'The CoreS3 screen needs VoiceKit Studio firmware 0.4.1 or later for English.', 8000);
+    if (language === 'en') showToast('warning', 'The CoreS3 screen needs VoiceKit Assistant firmware 0.1.0 or later for English.', 8000);
     return;
   }
   if (resolveAppView(state).view !== APP_VIEWS.CONFIG) return;
@@ -437,6 +437,7 @@ const serial = createSerialClient({
         pendingProviderTestResolve = null;
       }
       configSync.resetOnDisconnect();
+      locale = readLocale();
       voicePreview.cancel('CoreS3 déconnecté.');
       if (setupView) setupView.resetTransientForms();
       if (deviceView) deviceView.resetOnDisconnect();
@@ -1338,7 +1339,7 @@ async function init() {
   const footerEditionEl = document.getElementById('vk-footer-edition');
   if (footerEditionEl) {
     const editionLabel = runtimeConfig.isWebEdition ? 'Web Edition' : 'Local Edition';
-    footerEditionEl.textContent = `VoiceKit Studio v${APP_VERSION} · ${editionLabel} · CalmTechnology`;
+    footerEditionEl.textContent = `VoiceKit Assistant v${APP_VERSION} · ${editionLabel} · CalmTechnology`;
   }
 
   infoDialog = createInfoDialog({

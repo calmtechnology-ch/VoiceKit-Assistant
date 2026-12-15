@@ -301,7 +301,7 @@ test('TEST-D — Exception applicative dans un callback événementiel ne ferme 
                         id: req.id,
                         ok: true,
                         cmd: 'hello',
-                        data: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+                        data: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
                       })}\n`
                     )
                   );

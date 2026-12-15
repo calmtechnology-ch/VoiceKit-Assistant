@@ -21,11 +21,11 @@ import { verifyWebDistribution } from '../tools/verify-web.mjs';
 
 test('v0.6.0 — resourceResolver distingue proprement Local Edition et Web Edition sans dépendre du domaine', () => {
   const fakeDocWeb = {
-    baseURI: 'https://calmtechnology-ch.github.io/VoiceKit-Studio/',
+    baseURI: 'https://calmtechnology-ch.github.io/VoiceKit-Assistant/',
     querySelector: (sel) => (sel.includes('voicekit-runtime') ? { getAttribute: () => 'web' } : null),
   };
   const fakeDocLocal = {
-    baseURI: 'http://127.0.0.1:3000/',
+    baseURI: 'http://127.0.0.1:3001/',
     querySelector: (sel) => (sel.includes('voicekit-runtime') ? { getAttribute: () => 'local' } : null),
   };
 
@@ -35,14 +35,14 @@ test('v0.6.0 — resourceResolver distingue proprement Local Edition et Web Edit
   const webCfg = getRuntimeConfig({ doc: fakeDocWeb });
   assert.equal(webCfg.isWebEdition, true);
   assert.equal(webCfg.enableRemoteGithub, false);
-  assert.equal(webCfg.profilesCatalogUrl, 'https://calmtechnology-ch.github.io/VoiceKit-Studio/data/profiles.json');
+  assert.equal(webCfg.profilesCatalogUrl, 'https://calmtechnology-ch.github.io/VoiceKit-Assistant/data/profiles.json');
   assert.equal(
     webCfg.firmwareCatalogUrl,
-    'https://calmtechnology-ch.github.io/VoiceKit-Studio/data/firmware-catalog.json'
+    'https://calmtechnology-ch.github.io/VoiceKit-Assistant/data/firmware-catalog.json'
   );
   assert.equal(
     webCfg.esptoolBundleUrl,
-    'https://calmtechnology-ch.github.io/VoiceKit-Studio/vendor/esptool-js/bundle.js'
+    'https://calmtechnology-ch.github.io/VoiceKit-Assistant/vendor/esptool-js/bundle.js'
   );
 
   // Fonctionne aussi dans un sous-répertoire arbitraire ou à la racine d'un domaine personnalisé
@@ -61,9 +61,9 @@ test('v0.6.0 — resourceResolver distingue proprement Local Edition et Web Edit
 
   const localCfg = getRuntimeConfig({ doc: fakeDocLocal });
   assert.equal(localCfg.isLocalEdition, true);
-  assert.equal(localCfg.profilesCatalogUrl, 'http://127.0.0.1:3000/api/profiles');
-  assert.equal(localCfg.firmwareCatalogUrl, 'http://127.0.0.1:3000/api/firmware/catalog');
-  assert.equal(resolveAppUrl('vendor/esptool-js/bundle.js', { doc: fakeDocLocal }), 'http://127.0.0.1:3000/vendor/esptool-js/bundle.js');
+  assert.equal(localCfg.profilesCatalogUrl, 'http://127.0.0.1:3001/api/profiles');
+  assert.equal(localCfg.firmwareCatalogUrl, 'http://127.0.0.1:3001/api/firmware/catalog');
+  assert.equal(resolveAppUrl('vendor/esptool-js/bundle.js', { doc: fakeDocLocal }), 'http://127.0.0.1:3001/vendor/esptool-js/bundle.js');
 });
 
 test('v0.6.0 — browserCapabilities détecte contexte non sécurisé et absence de Web Serial', () => {
@@ -106,47 +106,47 @@ test('v0.6.0 — build:web produit une distribution statique autonome, reproduct
   }
 });
 
-test('v0.6.0 — preview:web sert dist-web/ sous /VoiceKit-Studio/ et retourne 404 sur /api/*', async () => {
+test('v0.6.0 — preview:web sert dist-web/ sous /VoiceKit-Assistant/ et retourne 404 sur /api/*', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vk-web-preview-'));
   let server = null;
   try {
     buildWebEdition({ outDir: tmpDir, silent: true });
-    server = createStaticWebServer({ distDir: tmpDir, basePath: '/VoiceKit-Studio' });
+    server = createStaticWebServer({ distDir: tmpDir, basePath: '/VoiceKit-Assistant' });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const port = server.address().port;
     const origin = `http://127.0.0.1:${port}`;
 
     // Page d'accueil sous sous-répertoire
-    const home = await fetch(`${origin}/VoiceKit-Studio/`);
+    const home = await fetch(`${origin}/VoiceKit-Assistant/`);
     assert.equal(home.status, 200);
     const html = await home.text();
     assert.match(html, /voicekit-runtime" content="web"/);
 
     // Catalogue profils statique
-    const prof = await fetch(`${origin}/VoiceKit-Studio/data/profiles.json`);
+    const prof = await fetch(`${origin}/VoiceKit-Assistant/data/profiles.json`);
     assert.equal(prof.status, 200);
     const profData = await prof.json();
     assert.ok(Array.isArray(profData.profiles) && profData.profiles.length >= 6);
 
     // Catalogue firmware statique + chargement esptool-js
-    const fw = await fetch(`${origin}/VoiceKit-Studio/data/firmware-catalog.json`);
+    const fw = await fetch(`${origin}/VoiceKit-Assistant/data/firmware-catalog.json`);
     assert.equal(fw.status, 200);
     const fwData = await fw.json();
     assert.equal(fwData.available, true);
     assert.equal(fwData.baseUrl.startsWith('/'), false);
 
-    const esptool = await fetch(`${origin}/VoiceKit-Studio/vendor/esptool-js/bundle.js`);
+    const esptool = await fetch(`${origin}/VoiceKit-Assistant/vendor/esptool-js/bundle.js`);
     assert.equal(esptool.status, 200);
 
     // Les routes serveur locales /api/* doivent retourner 404
     const apiRoot = await fetch(`${origin}/api/profiles`);
     assert.equal(apiRoot.status, 404);
-    const apiSub = await fetch(`${origin}/VoiceKit-Studio/api/profiles`);
+    const apiSub = await fetch(`${origin}/VoiceKit-Assistant/api/profiles`);
     assert.equal(apiSub.status, 404);
 
     // Vérification téléchargement et intégrité SHA-256 via FirmwareReleaseManager en mode Web
     const webRuntime = getRuntimeConfig({
-      baseUrl: `${origin}/VoiceKit-Studio/`,
+      baseUrl: `${origin}/VoiceKit-Assistant/`,
       edition: RUNTIME_EDITIONS.WEB,
     });
     const relMgr = createFirmwareReleaseManager({ runtimeConfig: webRuntime });
@@ -171,12 +171,12 @@ test('v0.6.0 — preview:web sert dist-web/ sous /VoiceKit-Studio/ et retourne 4
   }
 });
 
-test('v0.6.1 — Cohérence de version (0.6.1)', () => {
+test('v0.1.0 — Cohérence de version (0.1.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
   const html = fs.readFileSync(path.resolve('public/index.html'), 'utf8');
-  assert.equal(APP_VERSION, '0.6.1');
-  assert.equal(pkg.version, '0.6.1');
-  assert.match(html, /VoiceKit Studio v0\.6\.1/);
+  assert.equal(APP_VERSION, '0.1.0');
+  assert.equal(pkg.version, '0.1.0');
+  assert.match(html, /VoiceKit Assistant v0\.1\.0/);
   assert.match(html, /Local Edition/);
   assert.match(html, /id="info-dialog"/);
 });

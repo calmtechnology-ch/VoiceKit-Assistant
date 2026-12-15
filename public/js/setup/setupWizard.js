@@ -262,7 +262,7 @@ export function createSetupWizard({
     const body = el('div', 'vk-wiz-body');
 
     if (stepId === 'welcome') {
-      body.append(el('h3', 'vk-wiz-heading', 'Bienvenue dans VoiceKit Studio.'));
+      body.append(el('h3', 'vk-wiz-heading', 'Bienvenue dans VoiceKit Assistant.'));
       body.append(el('p', 'vk-wiz-lead', 'Nous allons configurer ton assistant vocal étape par étape.'));
 
       const actions = el('div', 'vk-fw-actions');
@@ -576,7 +576,7 @@ export function createSetupWizard({
         finishBtn.addEventListener('click', () => handleFinishSetup());
         actions.append(talkBtn, finishBtn);
       } else {
-        const closeDoneBtn = el('button', 'vk-btn-primary', 'Ouvrir VoiceKit Studio');
+        const closeDoneBtn = el('button', 'vk-btn-primary', 'Ouvrir VoiceKit Assistant');
         closeDoneBtn.type = 'button';
         closeDoneBtn.addEventListener('click', () => close());
         actions.append(closeDoneBtn);

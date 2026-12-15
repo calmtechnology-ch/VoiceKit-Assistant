@@ -2,7 +2,7 @@
  * Harnais Web Serial isolé pour les tests automatisés Playwright uniquement.
  * Injecté via page.addInitScript() — jamais chargé dans l'application distribuée.
  *
- * Reproduit fidèlement le protocole NDJSON v1 du firmware VoiceKit-Studio (CoreS3)
+ * Reproduit fidèlement le protocole NDJSON v1 du firmware VoiceKit-Assistant (CoreS3)
  * et supporte les scénarios v0.5.2 :
  * - getPorts(), requestPort(), getInfo()
  * - événements connect / disconnect
@@ -65,7 +65,7 @@ export function createMockSerialInitScript() {
         saved: savedCfg,
         deviceInfo: Object.assign(
           {
-            firmware: 'VoiceKit-Studio',
+            firmware: 'VoiceKit-Assistant',
             version: '0.4.0',
             voiceKitVersion: '0.6.7.2',
             board: 'M5Stack-CoreS3',

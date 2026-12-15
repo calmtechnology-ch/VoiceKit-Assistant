@@ -11,7 +11,7 @@ namespace vkstudio {
 enum class SetupUiState : uint8_t {
   NONE = 0,          // Configuré et prêt pour l'interface vocale autonome
   SETUP_REQUIRED,    // Aucun identifiant utilisable enregistré
-  WAITING_PC,        // En attente de VoiceKit Studio via USB
+  WAITING_PC,        // En attente de VoiceKit Assistant via USB
   AUTHORIZING,       // Demande de confirmation physique sur l'écran du CoreS3
   RECEIVING,         // Réception des paramètres USB
   WIFI_CONNECTING,   // Connexion / test Wi-Fi en cours

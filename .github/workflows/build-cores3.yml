@@ -1,31 +1,59 @@
-name: Build CoreS3 generic firmware
+name: Build & Test VoiceKit Assistant
+
 on:
   workflow_dispatch:
   push:
-    branches: [release/studio-0.6.1]
+    branches: [main]
+  pull_request:
+    branches: [main]
+
 permissions:
   contents: read
+
 jobs:
-  firmware:
+  build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - run: npm ci
-      - run: python3 -m pip install platformio
-      - run: npm run firmware:build:generic
-      - run: npm run build:web
-      - run: npm run verify:web
-      - uses: actions/upload-artifact@v4
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Install PlatformIO
+        run: python3 -m pip install platformio
+
+      - name: Build generic CoreS3 firmware (v0.1.0)
+        run: npm run firmware:build:generic
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build static Web Edition (dist-web/)
+        run: npm run build:web
+
+      - name: Verify static Web Edition (dist-web/)
+        run: npm run verify:web
+
+      - name: Upload generic firmware artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: CoreS3-generic
+          name: VoiceKit-Assistant-CoreS3-generic
           path: dist-web/firmware/generic/
           if-no-files-found: error
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:web
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Local Edition E2E tests
+        run: npm run test:e2e
+
+      - name: Run Web Edition E2E tests
+        run: npm run test:web

@@ -1,5 +1,5 @@
 /**
- * Fenêtres informatives (Confidentialité & Aide connexion USB) — VoiceKit Studio v0.6.0.
+ * Fenêtres informatives (Confidentialité & Aide connexion USB) — VoiceKit Assistant.
  * - Langage clair, compréhensible par un utilisateur non développeur.
  * - Uniquement des affirmations vérifiées dans le code source.
  * - Construction DOM sûre (textContent uniquement, zéro innerHTML).
@@ -68,7 +68,7 @@ export function createInfoDialog({ dialogEl, isWebEdition = false } = {}) {
       {
         title: 'Communication directe avec votre CoreS3',
         paragraphs: [
-          "VoiceKit Studio communique directement avec votre CoreS3 par USB. Vos identifiants Wi-Fi et vos clés API sont transmis à votre appareil pour sa configuration. Les conversations vocales sont traitées par le service d'intelligence artificielle que vous avez choisi.",
+          "VoiceKit Assistant communique directement avec votre CoreS3 par USB. Vos identifiants Wi-Fi et vos clés API sont transmis à votre appareil pour sa configuration. Les conversations vocales sont traitées par le service d'intelligence artificielle que vous avez choisi.",
         ],
       },
       {
@@ -82,7 +82,7 @@ export function createInfoDialog({ dialogEl, isWebEdition = false } = {}) {
         title: 'Identifiants Wi-Fi et clés API',
         paragraphs: [
           'Votre mot de passe Wi-Fi et vos clés API (Gemini ou OpenAI) sont envoyés directement à votre CoreS3 via le câble USB pour être enregistrés dans sa mémoire interne.',
-          'VoiceKit Studio ne conserve aucun mot de passe ni aucune clé API dans le stockage du navigateur (localStorage / sessionStorage) et ne les transmet jamais au serveur hébergeant l’application.',
+          'VoiceKit Assistant ne conserve aucun mot de passe ni aucune clé API dans le stockage du navigateur (localStorage / sessionStorage) et ne les transmet jamais au serveur hébergeant l’application.',
         ],
       },
       {
@@ -119,7 +119,7 @@ export function createInfoDialog({ dialogEl, isWebEdition = false } = {}) {
         title: 'Première connexion USB',
         paragraphs: [
           '1. Branchez votre M5Stack CoreS3 à votre ordinateur avec un câble USB-C de données.',
-          '2. Ouvrez VoiceKit Studio dans Google Chrome ou Microsoft Edge (sur ordinateur).',
+          '2. Ouvrez VoiceKit Assistant dans Google Chrome ou Microsoft Edge (sur ordinateur).',
           '3. Cliquez sur « Connecter mon CoreS3 » et sélectionnez votre appareil dans la fenêtre proposée par le navigateur.',
           isWebEdition
             ? 'Si vous utilisiez déjà l’édition locale (127.0.0.1), une première autorisation USB est nécessaire sur cette nouvelle adresse Web. Ensuite, la reconnexion sera automatique.'
@@ -135,7 +135,7 @@ export function createInfoDialog({ dialogEl, isWebEdition = false } = {}) {
       {
         title: 'En cas de port occupé ou non détecté',
         paragraphs: [
-          'Fermez toute autre application utilisant le port série (autre onglet VoiceKit Studio, Arduino IDE, PlatformIO) et vérifiez que votre câble USB-C transporte bien les données (et pas uniquement la charge).',
+          'Fermez toute autre application utilisant le port série (autre onglet VoiceKit Assistant, Arduino IDE, PlatformIO) et vérifiez que votre câble USB-C transporte bien les données (et pas uniquement la charge).',
         ],
       },
     ];

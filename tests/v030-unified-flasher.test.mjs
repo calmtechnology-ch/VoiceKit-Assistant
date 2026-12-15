@@ -46,7 +46,7 @@ async function buildValidTestPackage() {
 
   const manifest = {
     schemaVersion: 1,
-    product: 'VoiceKit-Studio',
+    product: 'VoiceKit-Assistant',
     firmwareVersion: '0.1.0.2',
     voiceKitVersion: '0.6.7.2',
     targetBoard: 'm5stack-cores3',

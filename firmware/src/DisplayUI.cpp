@@ -1,4 +1,5 @@
 #include "DisplayUI.h"
+#include "Version.h"
 #include <M5Unified.h>
 
 namespace vkstudio {
@@ -223,19 +224,19 @@ void DisplayUI::renderSetupScreen(const DisplayViewModel& vm) {
   M5.Display.startWrite();
   M5.Display.fillScreen(kColorBg);
 
-  // En-tête VoiceKit turquoise
+  // En-tête VoiceKit Assistant turquoise
   M5.Display.fillRoundRect(12, 8, 296, 36, 8, kColorTurquoise);
   M5.Display.setTextColor(kColorCard, kColorTurquoise);
   M5.Display.setTextSize(2);
   M5.Display.setTextDatum(middle_center);
-  M5.Display.drawString("VoiceKit", 160, 26);
+  M5.Display.drawString("VoiceKit Assistant", 160, 26);
 
   // Carte centrale
   M5.Display.fillRoundRect(12, 52, 296, 100, 10, kColorCard);
   M5.Display.drawRoundRect(12, 52, 296, 100, 10, kColorBorder);
 
   const char* title = vm.english ? "Welcome!" : "Bienvenue !";
-  String line1 = vm.english ? "Connect to VoiceKit Studio" : "Connecte-moi a VoiceKit Studio";
+  String line1 = vm.english ? "Connect to VoiceKit Assistant" : "Connecte-moi a VoiceKit Assistant";
   String line2 = vm.english ? "to get started." : "pour commencer.";
   const char* btnLabel = vm.english ? "USB setup" : "Configuration USB";
   uint16_t btnColor = kColorTurquoise;
@@ -244,7 +245,7 @@ void DisplayUI::renderSetupScreen(const DisplayViewModel& vm) {
   switch (vm.setupState) {
     case SetupUiState::WAITING_PC:
       title = vm.english ? "Ready for setup" : "Pret pour le PC";
-      line1 = vm.english ? "Open VoiceKit Studio on your computer" : "Ouvre VoiceKit Studio sur ton PC";
+      line1 = vm.english ? "Open VoiceKit Assistant on your PC" : "Ouvre VoiceKit Assistant sur ton PC";
       line2 = vm.english ? "to set up your assistant." : "pour configurer ton assistant.";
       btnLabel = vm.english ? "USB setup active" : "Configuration USB active";
       btnColor = kColorGreen;
@@ -294,7 +295,7 @@ void DisplayUI::renderSetupScreen(const DisplayViewModel& vm) {
       title = vm.english ? "Error" : "Erreur";
       line1 = vm.english ? String(vm.setupInfoLine == "Echec connexion Wi-Fi" ? "Wi-Fi connection failed" : "Setup failed")
                          : vm.setupInfoLine.isEmpty() ? "Une erreur est survenue." : vm.setupInfoLine;
-      line2 = vm.english ? "Try again in VoiceKit Studio." : "Reessaie depuis VoiceKit Studio.";
+      line2 = vm.english ? "Try again in VoiceKit Assistant." : "Reessaie depuis VoiceKit Assistant.";
       btnLabel = vm.english ? "USB setup" : "Configuration USB";
       btnColor = kColorOrange;
       break;
@@ -314,6 +315,7 @@ void DisplayUI::renderSetupScreen(const DisplayViewModel& vm) {
   if (line2.length() > 42) line2 = line2.substring(0, 42);
   M5.Display.drawString(line1, 160, 108);
   M5.Display.drawString(line2, 160, 128);
+  M5.Display.drawString(String("v") + kFirmwareVersion, 160, 143);
 
   // Bouton tactile principal
   M5.Display.fillRoundRect(kMainBtnX, kMainBtnY, kMainBtnW, kMainBtnH, kMainBtnRadius, btnColor);

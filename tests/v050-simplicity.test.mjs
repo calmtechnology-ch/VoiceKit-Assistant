@@ -44,7 +44,7 @@ test('v0.5.0 — Détermination automatique de la vue selon l’état réel du C
   // Connecté + configuration incomplète (Wi-Fi absent) -> Configuration (CAS C)
   const rSetup = resolveAppView({
     connectionState: 'connected',
-    deviceInfo: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+    deviceInfo: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
     capabilities: { supportsProvisioning: true },
     setupStatus: { wifiConfigured: false, wifiConnected: false, geminiKeyAvailable: false, openaiKeyAvailable: false },
     deviceStatus: { state: 'OFFLINE', wifiConnected: false },
@@ -56,7 +56,7 @@ test('v0.5.0 — Détermination automatique de la vue selon l’état réel du C
   // Connecté + configuration complète -> Studio direct (CAS D)
   const rStudio = resolveAppView({
     connectionState: 'connected',
-    deviceInfo: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+    deviceInfo: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
     capabilities: { supportsProvisioning: true },
     setupStatus: { wifiConfigured: true, wifiConnected: true, wifiSsid: 'Maison', geminiKeyAvailable: true, openaiKeyAvailable: false },
     deviceStatus: { state: 'READY', wifiConnected: true },
@@ -79,7 +79,7 @@ test('v0.5.0 — Reprise de configuration partielle et distinction problème ré
   // Wi-Fi configuré + clé IA configurée, mais Wi-Fi momentanément coupé -> Studio + CAS E (pas Configuration!)
   const tempNet = resolveAppView({
     connectionState: 'connected',
-    deviceInfo: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+    deviceInfo: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
     capabilities: { supportsProvisioning: true },
     setupStatus: { wifiConfigured: true, wifiConnected: false, wifiSsid: 'Maison', geminiKeyAvailable: true, openaiKeyAvailable: false },
     deviceStatus: { state: 'OFFLINE', wifiConnected: false, wifiConfigured: true },

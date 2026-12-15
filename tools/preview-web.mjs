@@ -4,7 +4,7 @@
  *
  * Commande :
  *   npm run preview:web
- *   npm run preview:web -- --base-path /VoiceKit-Studio --port 4173
+ *   npm run preview:web -- --base-path /VoiceKit-Assistant --port 4173
  *
  * Ne reproduit AUCUNE route API de server.js : toute requête vers /api/*
  * retourne HTTP 404 afin de détecter toute dépendance résiduelle au serveur local.

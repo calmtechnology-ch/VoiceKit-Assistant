@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "product": "VoiceKit-Studio",
-  "firmwareVersion": "0.4.1",
+  "product": "VoiceKit-Assistant",
+  "firmwareVersion": "0.1.0",
   "voiceKitVersion": "0.6.7.2",
   "targetBoard": "m5stack-cores3",
   "targetChip": "ESP32-S3",
@@ -15,10 +15,10 @@
   "buildVariant": "generic",
   "environment": "m5stack-cores3-generic",
   "containsSecrets": false,
-  "builtAt": "2026-12-14T07:46:23.911Z",
+  "builtAt": "2026-12-15T06:14:07.818Z",
   "releaseNotes": [
     "Firmware générique sans secrets compilés.",
-    "Configuration du Wi-Fi et des clés Gemini / OpenAI directement depuis VoiceKit Studio.",
+    "Configuration du Wi-Fi et des clés Gemini / OpenAI directement depuis VoiceKit Assistant.",
     "Écran du CoreS3 et autorisation USB en français ou en anglais (FR / EN).",
     "Fonctionnement autonome conservé sans ordinateur."
   ],
@@ -53,8 +53,8 @@
       "role": "firmware",
       "path": "firmware.bin",
       "offset": "0x10000",
-      "size": 1818048,
-      "sha256": "ec17efd95337b1b5144666b7752ed74525dbffbe60e789b4c82c8c628e51bb27"
+      "size": 1818288,
+      "sha256": "f2244be9d905e63d389f97d5291ff32abe02993d6b85e692cdd20461d8e94072"
     }
   ]
 }

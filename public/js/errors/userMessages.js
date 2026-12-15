@@ -34,7 +34,7 @@ export function getFriendlyConnectionError(code, fallback = '') {
       return {
         title: 'Navigateur non compatible',
         message:
-          'Votre navigateur ne permet pas la connexion USB à votre CoreS3. Ouvrez VoiceKit Studio avec Google Chrome ou Microsoft Edge sur votre ordinateur.',
+          'Votre navigateur ne permet pas la connexion USB à votre CoreS3. Ouvrez VoiceKit Assistant avec Google Chrome ou Microsoft Edge sur votre ordinateur.',
         actionLabel: null,
         actionType: null,
       };

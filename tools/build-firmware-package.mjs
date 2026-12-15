@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Outil développeur de préparation des paquets de firmware VoiceKit Studio (v0.3.0).
+ * Outil développeur de préparation des paquets de firmware VoiceKit Assistant.
  *
  * Commande : npm run firmware:build [-- --skip-build]
  *
@@ -38,8 +38,8 @@ function readVersionHeader() {
     return m ? m[1] : fallback;
   };
   return {
-    product: extract('kFirmwareName', 'VoiceKit-Studio'),
-    firmwareVersion: extract('kFirmwareVersion', '0.1.0.2'),
+    product: extract('kFirmwareName', 'VoiceKit-Assistant'),
+    firmwareVersion: extract('kFirmwareVersion', '0.1.0'),
     voiceKitVersion: extract('kVoiceKitExpectedVersion', '0.6.7.2'),
     boardName: extract('kBoardName', 'M5Stack-CoreS3'),
   };
@@ -132,7 +132,7 @@ function main() {
   ];
 
   const category = hasPersonalSecrets ? 'personal' : 'distribution';
-  const outDirName = `voicekit-studio-v${versionInfo.firmwareVersion}-${category}`;
+  const outDirName = `voicekit-assistant-v${versionInfo.firmwareVersion}-${category}`;
   const outDir = path.join(LOCAL_OUT_BASE, outDirName);
   fs.mkdirSync(outDir, { recursive: true });
 

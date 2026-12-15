@@ -67,7 +67,7 @@ test('v0.5.0.1 — Exception dans onEvent ne ferme pas le port USB et laisse pas
         id: req.id,
         ok: true,
         cmd: 'hello',
-        data: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+        data: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
       });
     }
   });
@@ -125,7 +125,7 @@ test('v0.5.0.1 — Rupture réelle du transport USB déclenche bien unplugged', 
         id: req.id,
         ok: true,
         cmd: 'hello',
-        data: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+        data: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
       });
     }
   });
@@ -187,7 +187,7 @@ test('v0.5.0.1 — États transitoires LOADING et LOAD_ERROR n’affichent jamai
   const loading = resolveAppView({
     connectionState: 'connected',
     deviceLoadState: 'loading',
-    deviceInfo: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+    deviceInfo: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
     capabilities: null,
     setupStatus: null,
     deviceStatus: null,
@@ -199,7 +199,7 @@ test('v0.5.0.1 — États transitoires LOADING et LOAD_ERROR n’affichent jamai
     connectionState: 'connected',
     deviceLoadState: 'error',
     deviceLoadError: 'Délai dépassé pour la commande get_config.',
-    deviceInfo: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+    deviceInfo: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
   });
   assert.equal(loadErr.view, APP_VIEWS.HOME);
   assert.equal(loadErr.detectionCase, DETECTION_CASES.LOAD_ERROR);

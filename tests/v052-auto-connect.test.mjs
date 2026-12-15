@@ -35,7 +35,7 @@ function createFakeMemoryStorage() {
 function createMockPort({
   usbVendorId = 0x303a,
   usbProductId = 0x1001,
-  firmware = 'VoiceKit-Studio',
+  firmware = 'VoiceKit-Assistant',
   version = '0.4.0',
   deviceId = 'cores3-0001',
   busy = false,
@@ -517,7 +517,7 @@ test('v0.5.2 — Port occupé et coordination stricte avec le flashage (SerialPo
   coordinator.releaseFromFlasher();
   manager.handleFlasherStateChange(false);
   const info = await manager.reconnectAfterFlash(busyPort);
-  assert.equal(info.firmware, 'VoiceKit-Studio');
+  assert.equal(info.firmware, 'VoiceKit-Assistant');
   assert.equal(serialClient.isConnected(), true);
 
   await serialClient.disconnect();
@@ -575,6 +575,6 @@ test('v0.5.2 — Cohérence de version et sélecteur multi-CoreS3', () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
   const html = fs.readFileSync(path.resolve('public/index.html'), 'utf8');
   assert.equal(APP_VERSION, pkg.version);
-  assert.match(html, new RegExp(`VoiceKit Studio v${pkg.version.replace(/\./g, '\\.')}`));
+  assert.match(html, new RegExp(`VoiceKit Assistant v${pkg.version.replace(/\./g, '\\.')}`));
   assert.match(html, /id="device-picker-dialog"/);
 });

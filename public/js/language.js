@@ -1,7 +1,7 @@
 import { english } from './english.js';
 import { createDefaultConfig } from './configuration.js';
 
-const key = 'voicekit.studio.locale';
+const key = 'voicekit.assistant.locale';
 const defaults = createDefaultConfig();
 const englishPrompt = 'Your name is Oscar. You are a friendly personal assistant. Reply in English, using simple, short sentences. Limit replies to three sentences. Ask for clarification if the question is ambiguous.';
 const englishRole = 'English-speaking personal assistant';

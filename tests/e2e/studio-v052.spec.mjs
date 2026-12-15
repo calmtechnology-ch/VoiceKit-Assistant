@@ -64,7 +64,7 @@ function makeDeviceSpec(name, cfg, extra = {}) {
     activeConfig: cfg,
     savedConfig: cfg,
     deviceInfo: {
-      firmware: 'VoiceKit-Studio',
+      firmware: 'VoiceKit-Assistant',
       version: '0.4.0',
       voiceKitVersion: '0.6.7.2',
       board: 'M5Stack-CoreS3',
@@ -140,7 +140,7 @@ test('TEST-A — Première connexion : jamais de requestPort() auto, aide discr�
   // Accueil affiché, zéro appel automatique à requestPort()
   await expect(page.locator('#view-home')).toBeVisible();
   await expect(page.locator('#btn-home-connect')).toBeVisible();
-  await expect(page.locator('#view-home')).toContainText('Créez votre assistant vocal.');
+  await expect(page.locator('#view-home')).toContainText('Créez votre propre assistant vocal IA en quelques minutes.');
   await expect(page.locator('#view-home')).toContainText('Branchez votre CoreS3 pour commencer.');
   expect(await page.evaluate(() => window.__vkTestHarness.getRequestPortCalls())).toBe(0);
 
@@ -289,7 +289,7 @@ test('TEST-F — Plusieurs appareils : aucun choix automatique ambigu, sélecteu
   // Pré-remplir les métadonnées non sensibles connues (comme après des connexions précédentes)
   await page.addInitScript(() => {
     localStorage.setItem(
-      'voicekit_studio_known_devices_v1',
+      'voicekit_assistant_known_devices_v1',
       JSON.stringify([
         {
           deviceId: 'cores3-oscar',

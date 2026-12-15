@@ -1,5 +1,5 @@
 /**
- * Client Web Serial NDJSON (protocole v1) pour VoiceKit-Studio v0.3.0.
+ * Client Web Serial NDJSON (protocole v1) pour VoiceKit-Assistant.
  * - Trames NDJSON fragmentées et multiples
  * - Séparation stricte des logs firmware texte et des trames protocole
  * - Délais adaptés par nature d'opération (rapide vs reconnexion IA / NVS)
@@ -438,13 +438,13 @@ export function createSerialClient({
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const resp = await sendCommand('hello', undefined, { timeoutMs: defaultTimeoutMs });
-        if (resp && resp.ok && resp.data && resp.data.firmware === 'VoiceKit-Studio') {
+        if (resp && resp.ok && resp.data && resp.data.firmware === 'VoiceKit-Assistant') {
           return resp.data;
         }
         const err = new Error(
           resp?.data?.firmware
             ? `Firmware détecté incompatible : ${resp.data.firmware}.`
-            : 'Firmware VoiceKit-Studio non détecté sur ce port USB.'
+            : 'Firmware VoiceKit-Assistant non détecté sur ce port USB.'
         );
         err.code = resp?.data?.firmware ? 'INCOMPATIBLE_FIRMWARE' : 'NO_RESPONSE';
         lastErr = err;
@@ -495,7 +495,7 @@ export function createSerialClient({
 
   /**
    * Sonde en lecture seule (commande `hello` uniquement) un port candidat déjà autorisé
-   * afin d'identifier un firmware VoiceKit-Studio sans modifier l'état de connexion principal
+   * afin d'identifier un firmware VoiceKit-Assistant sans modifier l'état de connexion principal
    * ni envoyer aucune commande de configuration.
    */
   async function probePort(candidatePort, { timeoutMs = 1200 } = {}) {
@@ -552,7 +552,7 @@ export function createSerialClient({
             try {
               const msg = JSON.parse(line);
               if (msg && msg.v === PROTOCOL_VERSION && msg.id === probeId) {
-                if (msg.ok && msg.data && msg.data.firmware === 'VoiceKit-Studio') {
+                if (msg.ok && msg.data && msg.data.firmware === 'VoiceKit-Assistant') {
                   return { ok: true, deviceInfo: msg.data };
                 }
                 return {

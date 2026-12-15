@@ -11,7 +11,7 @@
 
 import { compareVersions } from '../firmware/firmwareCatalog.js';
 
-export const APP_VERSION = '0.6.1';
+export const APP_VERSION = '0.1.0';
 
 export const APP_VIEWS = Object.freeze({
   HOME: 'accueil',
@@ -189,7 +189,7 @@ export function resolveAppView(state = {}) {
   // Vérifier la compatibilité du firmware connecté
   const fwName = state.deviceInfo?.firmware || '';
   const protocolVer = Number(state.deviceInfo?.protocolVersion ?? 1);
-  if ((fwName && fwName !== 'VoiceKit-Studio') || protocolVer !== 1) {
+  if ((fwName && fwName !== 'VoiceKit-Assistant') || protocolVer !== 1) {
     return {
       view: APP_VIEWS.HOME,
       detectionCase: DETECTION_CASES.CASE_B_INCOMPATIBLE_FIRMWARE,

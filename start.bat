@@ -1,5 +1,5 @@
 @echo off
-title VoiceKit-Studio v0.6.1 (Local Edition)
+title VoiceKit-Assistant v0.1.0 (Local Edition)
 cd /d "%~dp0"
 
 where node >nul 2>nul
@@ -10,10 +10,10 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Demarrage de VoiceKit-Studio v0.6.1 (Local Edition) sur http://127.0.0.1:3000 ...
+echo Demarrage de VoiceKit-Assistant v0.1.0 (Local Edition) sur http://127.0.0.1:3001 ...
 echo Fermez cette fenetre pour arreter le serveur local.
 echo.
 
-start "" "http://127.0.0.1:3000"
+start "" "http://127.0.0.1:3001"
 node server.js
 pause

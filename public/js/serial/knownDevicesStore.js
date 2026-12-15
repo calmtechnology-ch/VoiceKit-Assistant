@@ -1,5 +1,5 @@
 /**
- * Stockage local minimal des appareils CoreS3 déjà reconnus — VoiceKit Studio v0.5.2.
+ * Stockage local minimal des appareils CoreS3 déjà reconnus — VoiceKit Assistant.
  *
  * Confidentialité stricte :
  * - Ne stocke JAMAIS de clé API, mot de passe Wi-Fi, SSID, identifiant sensible ou conversation.
@@ -7,13 +7,13 @@
  *   de plusieurs CoreS3 (deviceId, VID/PID USB, nom d'affichage connu, fournisseur, date).
  */
 
-export const KNOWN_DEVICES_STORAGE_KEY = 'voicekit_studio_known_devices_v1';
+export const KNOWN_DEVICES_STORAGE_KEY = 'voicekit_assistant_known_devices_v1';
 const MAX_KNOWN_DEVICES = 12;
 
 /**
  * Identifiants USB (VID) couramment associés aux M5Stack CoreS3 / ESP32-S3
  * et aux ponts USB-série compatibles.
- * Un VID/PID ne prouve JAMAIS que l'appareil exécute VoiceKit Studio :
+ * Un VID/PID ne prouve JAMAIS que l'appareil exécute VoiceKit Assistant :
  * il sert uniquement à éviter de sonder des périphériques manifestement étrangers.
  */
 export const COMPATIBLE_USB_VENDOR_IDS = Object.freeze([

@@ -254,7 +254,7 @@ test('NDJSON fragmenté, messages multiples, logs VoiceKit séparés et événem
     id: mock.sentFrames[0].id,
     ok: true,
     cmd: 'hello',
-    data: { firmware: 'VoiceKit-Studio', version: '0.1.0', voiceKitVersion: '0.6.7.2', board: 'M5Stack-CoreS3' },
+    data: { firmware: 'VoiceKit-Assistant', version: '0.1.0', voiceKitVersion: '0.6.7.2', board: 'M5Stack-CoreS3' },
   });
   const half = Math.floor(helloResp.length / 2);
   mock.pushText('[VoiceKit] Session Ready\n');
@@ -267,7 +267,7 @@ test('NDJSON fragmenté, messages multiples, logs VoiceKit séparés et événem
   );
 
   const info = await connectPromise;
-  assert.equal(info.firmware, 'VoiceKit-Studio');
+  assert.equal(info.firmware, 'VoiceKit-Assistant');
   assert.equal(fwLogs.length, 1);
   assert.match(fwLogs[0], /VoiceKit/);
   assert.equal(events.length, 1);
@@ -327,7 +327,7 @@ test('Serveur Node.js local : sert index.html, /api/profiles et bloque les trave
   try {
     const home = await get('/');
     assert.equal(home.status, 200);
-    assert.match(home.body, /VoiceKit Studio/);
+    assert.match(home.body, /VoiceKit Assistant/);
 
     const profilesResp = await get('/api/profiles');
     assert.equal(profilesResp.status, 200);
@@ -586,11 +586,11 @@ test('Modification du volume après application du profil (onProfileApplied) et 
       id: mock.sentFrames[0].id,
       ok: true,
       cmd: 'hello',
-      data: { firmware: 'VoiceKit-Studio', version: '0.1.0.1', voiceKitVersion: '0.6.7.2', board: 'M5Stack-CoreS3' },
+      data: { firmware: 'VoiceKit-Assistant', version: '0.1.0', voiceKitVersion: '0.6.7.2', board: 'M5Stack-CoreS3' },
     }) + '\n'
   );
   const info = await conn;
-  assert.equal(info.version, '0.1.0.1');
+  assert.equal(info.version, '0.1.0');
   assert.equal(fwLogs.length, 7);
   assert.ok(fwLogs.some((l) => l.startsWith('[CONFIG]')));
   assert.ok(fwLogs.some((l) => l.startsWith('[TTS] Resultat : OK')));
@@ -850,7 +850,7 @@ test('Web Serial : découpage des trames longues (<= 128 octets) et gestion imm�
       id: helloFrame.id,
       ok: true,
       cmd: 'hello',
-      data: { firmware: 'VoiceKit-Studio', version: '0.3.0' },
+      data: { firmware: 'VoiceKit-Assistant', version: '0.1.0' },
     })}\n`
   );
   await conn;

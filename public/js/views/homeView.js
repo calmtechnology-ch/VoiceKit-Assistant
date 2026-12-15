@@ -65,7 +65,7 @@ export function createHomeView({ container, actions }) {
     const issue = route?.issue || null;
 
     const card = el('section', 'vk-home-hero');
-    card.setAttribute('aria-label', 'Bienvenue dans VoiceKit Studio');
+    card.setAttribute('aria-label', 'Bienvenue dans VoiceKit Assistant');
 
     // États transitoires progressifs : Recherche -> Connexion -> Lecture
     if (!isFlashing && (isReadingDevice || isSearching || isConnecting)) {
@@ -85,7 +85,7 @@ export function createHomeView({ container, actions }) {
 
       const visual = buildCoreS3Illustration({ loading: true, labelText: deviceLabel });
       const content = el('div', 'vk-home-copy');
-      const title = el('h1', 'vk-home-title', 'VoiceKit Studio');
+      const title = el('h1', 'vk-home-title', 'VoiceKit Assistant');
       const status = el('p', 'vk-home-loading-status', statusLabel);
       status.id = 'home-loading-status';
       status.setAttribute('role', 'status');
@@ -111,8 +111,8 @@ export function createHomeView({ container, actions }) {
     const visual = buildCoreS3Illustration({ loading: isWaitingPermission });
     const content = el('div', 'vk-home-copy');
 
-    const title = el('h1', 'vk-home-title', 'VoiceKit Studio');
-    const subtitle = el('p', 'vk-home-subtitle', 'Créez votre assistant vocal.');
+    const title = el('h1', 'vk-home-title', 'VoiceKit Assistant');
+    const subtitle = el('p', 'vk-home-subtitle', 'Créez votre propre assistant vocal IA en quelques minutes.');
     const desc = el('p', 'vk-home-desc', 'Branchez votre CoreS3 pour commencer.');
 
     content.append(title, subtitle, desc);

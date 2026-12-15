@@ -31,7 +31,7 @@ void SetupManager::begin(CredentialsManager* creds, SetupManagerEvents events) {
   if (creds_ && creds_->isWifiConfigured()) {
     startAutoWifiConnect();
   } else {
-    uiInfoLine_ = "Connecte-moi a VoiceKit Studio";
+    uiInfoLine_ = "Connecte-moi a VoiceKit Assistant";
   }
 }
 
@@ -80,7 +80,7 @@ void SetupManager::onTouchAction() {
     grantPhysicalAuthorization(300000);
     transientState_ = SetupUiState::WAITING_PC;
     transientUntilMs_ = millis() + 300000;
-    uiInfoLine_ = "Pret pour VoiceKit Studio (USB)";
+    uiInfoLine_ = "Pret pour VoiceKit Assistant (USB)";
   }
 }
 

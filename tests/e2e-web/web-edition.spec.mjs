@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createMockSerialInitScript } from '../e2e/mockSerialHarness.js';
 
-const APP_URL = '/VoiceKit-Studio/';
+const APP_URL = '/VoiceKit-Assistant/';
 const SCREENSHOT_DIR = path.resolve('tests/e2e-web/screenshots');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
@@ -48,7 +48,7 @@ function makeConfiguredDevice(name, cfg, extra = {}) {
     activeConfig: cfg,
     savedConfig: cfg,
     deviceInfo: {
-      firmware: 'VoiceKit-Studio',
+      firmware: 'VoiceKit-Assistant',
       version: '0.4.0',
       voiceKitVersion: '0.6.7.2',
       board: 'M5Stack-CoreS3',
@@ -126,7 +126,7 @@ function attachStrictMonitors(page) {
   return { pageErrors, consoleErrors, failed404, forbiddenApiCalls, externalRequests, allRequests };
 }
 
-test('WEB-A / WEB-B / WEB-C — Sous-répertoire /VoiceKit-Studio/, zéro 404, zéro /api/*, CSP & pied de page Web Edition', async ({ page }) => {
+test('WEB-A / WEB-B / WEB-C — Sous-répertoire /VoiceKit-Assistant/, zéro 404, zéro /api/*, CSP & pied de page Web Edition', async ({ page }) => {
   const mon = attachStrictMonitors(page);
   await page.addInitScript(createMockSerialInitScript(), {
     ...makeConfiguredDevice('oscar', OSCAR_CONFIG),
@@ -135,10 +135,10 @@ test('WEB-A / WEB-B / WEB-C — Sous-répertoire /VoiceKit-Studio/, zéro 404, z
   await page.goto(APP_URL, { waitUntil: 'networkidle' });
   await expect(page.locator('#view-home')).toBeVisible();
   const { version } = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
-  await expect(page.locator('#vk-footer-edition')).toHaveText(`VoiceKit Studio v${version} · Web Edition · CalmTechnology`);
+  await expect(page.locator('#vk-footer-edition')).toHaveText(`VoiceKit Assistant v${version} · Web Edition · CalmTechnology`);
 
-  // Vérifie que data/profiles.json a bien été chargé depuis /VoiceKit-Studio/data/profiles.json
-  const loadedProfiles = mon.allRequests.some((r) => r.url.endsWith('/VoiceKit-Studio/data/profiles.json'));
+  // Vérifie que data/profiles.json a bien été chargé depuis /VoiceKit-Assistant/data/profiles.json
+  const loadedProfiles = mon.allRequests.some((r) => r.url.endsWith('/VoiceKit-Assistant/data/profiles.json'));
   expect(loadedProfiles).toBe(true);
 
   // Aucune requête vers /api/*, aucun 404, aucune requête externe, aucune erreur JS/CSP
@@ -151,7 +151,7 @@ test('WEB-A / WEB-B / WEB-C — Sous-répertoire /VoiceKit-Studio/, zéro 404, z
   // Vérifie l'ouverture des fenêtres Confidentialité et Aide connexion USB
   await page.click('#btn-footer-privacy');
   await expect(page.locator('#info-dialog')).toBeVisible();
-  await expect(page.locator('#info-dialog')).toContainText('VoiceKit Studio communique directement avec votre CoreS3 par USB');
+  await expect(page.locator('#info-dialog')).toContainText('VoiceKit Assistant communique directement avec votre CoreS3 par USB');
   await page.click('#btn-info-dialog-close');
   await expect(page.locator('#info-dialog')).toBeHidden();
 
@@ -204,7 +204,7 @@ test('WEB-D — Profils statiques : chargement, création, exportation sans secr
   expect(mon.pageErrors).toEqual([]);
 });
 
-test('WEB-E — Firmware statique : catalogue, chargement esptool-js sous /VoiceKit-Studio/ et validation SHA-256', async ({ page }) => {
+test('WEB-E — Firmware statique : catalogue, chargement esptool-js sous /VoiceKit-Assistant/ et validation SHA-256', async ({ page }) => {
   const mon = attachStrictMonitors(page);
   await page.addInitScript(createMockSerialInitScript(), {});
 
@@ -218,7 +218,7 @@ test('WEB-E — Firmware statique : catalogue, chargement esptool-js sous /Voice
   await expect(page.locator('#firmware-dialog')).toContainText('ESP32-S3');
 
   // Vérifier que le catalogue statique a été lu et aucune route /api/ appelée
-  expect(mon.allRequests.some((r) => r.url.endsWith('/VoiceKit-Studio/data/firmware-catalog.json'))).toBe(true);
+  expect(mon.allRequests.some((r) => r.url.endsWith('/VoiceKit-Assistant/data/firmware-catalog.json'))).toBe(true);
   expect(mon.forbiddenApiCalls).toEqual([]);
 
   // Vérifier le chargement réel de esptool-js depuis la distribution statique dans Chromium

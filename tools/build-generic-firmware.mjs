@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Outil développeur de génération du paquet de firmware générique distribuable
- * VoiceKit Studio (sans aucun secret personnel).
+ * VoiceKit Assistant (sans aucun secret personnel).
  *
  * Commande : npm run firmware:build:generic [-- --skip-build]
  *
@@ -40,7 +40,7 @@ function readVersionHeader() {
     return m ? m[1] : fallback;
   };
   return {
-    product: extract('kFirmwareName', 'VoiceKit-Studio'),
+    product: extract('kFirmwareName', 'VoiceKit-Assistant'),
     firmwareVersion: extract('kFirmwareVersion', null),
     voiceKitVersion: extract('kVoiceKitExpectedVersion', '0.6.7.2'),
     boardName: extract('kBoardName', 'M5Stack-CoreS3'),
@@ -164,7 +164,7 @@ function main() {
     },
   ];
 
-  const pkgDirName = `voicekit-studio-v${versionInfo.firmwareVersion}-generic`;
+  const pkgDirName = `voicekit-assistant-v${versionInfo.firmwareVersion}-generic`;
   const outDir = path.join(GENERIC_OUT_BASE, pkgDirName);
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -205,7 +205,7 @@ function main() {
     builtAt: new Date().toISOString(),
     releaseNotes: [
       'Firmware générique sans secrets compilés.',
-      'Configuration du Wi-Fi et des clés Gemini / OpenAI directement depuis VoiceKit Studio.',
+      'Configuration du Wi-Fi et des clés Gemini / OpenAI directement depuis VoiceKit Assistant.',
       'Écran du CoreS3 et autorisation USB en français ou en anglais (FR / EN).',
       'Fonctionnement autonome conservé sans ordinateur.',
     ],

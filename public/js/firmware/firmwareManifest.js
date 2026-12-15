@@ -1,9 +1,9 @@
 /**
- * Schéma et utilitaires de manifeste de paquet de firmware VoiceKit Studio.
+ * Schéma et utilitaires de manifeste de paquet de firmware VoiceKit Assistant.
  */
 
 export const FIRMWARE_MANIFEST_SCHEMA_VERSION = 1;
-export const EXPECTED_PRODUCT = 'VoiceKit-Studio';
+export const EXPECTED_PRODUCT = 'VoiceKit-Assistant';
 export const EXPECTED_BOARD = 'm5stack-cores3';
 export const EXPECTED_CHIP = 'ESP32-S3';
 export const EXPECTED_PARTITION_SCHEME = 'default_16MB';

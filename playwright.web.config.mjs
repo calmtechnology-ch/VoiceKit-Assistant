@@ -16,8 +16,8 @@ export default defineConfig({
     actionTimeout: 8000,
   },
   webServer: {
-    command: 'node tools/preview-web.mjs --base-path /VoiceKit-Studio --port 4174 --host 127.0.0.1',
-    url: 'http://127.0.0.1:4174/VoiceKit-Studio/',
+    command: 'node tools/preview-web.mjs --base-path /VoiceKit-Assistant --port 4174 --host 127.0.0.1',
+    url: 'http://127.0.0.1:4174/VoiceKit-Assistant/',
     reuseExistingServer: false,
     timeout: 10000,
   },

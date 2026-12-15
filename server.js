@@ -4,7 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 3001;
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PROFILES_DIR = path.join(__dirname, 'profiles');
@@ -261,7 +261,7 @@ if (require.main === module) {
   const pkg = require('./package.json');
   const server = createServer();
   server.listen(PORT, HOST, () => {
-    console.log(`VoiceKit-Studio v${pkg.version} demarre sur http://${HOST}:${PORT}`);
+    console.log(`VoiceKit-Assistant v${pkg.version} demarre sur http://${HOST}:${PORT}`);
   });
 }
 

@@ -110,7 +110,7 @@ export function createFirmwareDialogController({
         activePackage = pkg;
         const appState = getAppState();
         const hasCompatibleInstalled =
-          appState?.connectionState === 'connected' && appState?.deviceInfo?.firmware === 'VoiceKit-Studio';
+          appState?.connectionState === 'connected' && appState?.deviceInfo?.firmware === 'VoiceKit-Assistant';
         flashMode = pkg.manifest.packageType === 'full' && !hasCompatibleInstalled ? 'full' : 'update';
         await beginGuidedPortSelection();
         return;
@@ -193,7 +193,7 @@ export function createFirmwareDialogController({
       activePackage = pkg;
       const appState = getAppState();
       const hasCompatibleInstalled =
-        appState?.connectionState === 'connected' && appState?.deviceInfo?.firmware === 'VoiceKit-Studio';
+        appState?.connectionState === 'connected' && appState?.deviceInfo?.firmware === 'VoiceKit-Assistant';
       flashMode = forceFull || (pkg.manifest.packageType === 'full' && !hasCompatibleInstalled) ? 'full' : 'update';
       addLog(`Firmware v${pkg.manifest.firmwareVersion} prêt et vérifié (SHA-256).`);
       await beginGuidedPortSelection();
@@ -216,7 +216,7 @@ export function createFirmwareDialogController({
     if (!flasher.isWebSerialAvailable()) {
       errorInfo = {
         code: 'WEB_SERIAL_UNAVAILABLE',
-        message: 'Ouvre VoiceKit Studio dans Google Chrome ou Microsoft Edge pour installer le firmware.',
+        message: 'Ouvre VoiceKit Assistant dans Google Chrome ou Microsoft Edge pour installer le firmware.',
       };
       step = 'home';
       render();
@@ -490,7 +490,7 @@ export function createFirmwareDialogController({
         el(
           'p',
           'vk-fw-version-line',
-          'Votre CoreS3 doit être préparé avant sa première utilisation avec VoiceKit Studio.'
+          'Votre CoreS3 doit être préparé avant sa première utilisation avec VoiceKit Assistant.'
         )
       );
 

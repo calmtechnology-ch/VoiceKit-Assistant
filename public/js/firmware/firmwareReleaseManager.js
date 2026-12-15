@@ -1,7 +1,7 @@
 /**
  * Gestionnaire de découverte et de téléchargement des paquets de firmware (v0.4.0).
  * - Détecte automatiquement le paquet générique local validé (/api/firmware/catalog)
- * - Interroge les GitHub Releases officielles de calmtechnology-ch/VoiceKit-Studio
+ * - Interroge les GitHub Releases officielles de calmtechnology-ch/VoiceKit-Assistant
  *   sans jeton personnel et sans jamais inventer de release fictive
  * - Vérifie tailles, SHA-256 et structure du manifeste avant toute écriture
  * - Distingue explicitement intégrité SHA-256 et signature cryptographique d'authenticité
@@ -11,7 +11,7 @@ import { getRuntimeConfig, resolveFirmwareFileUrl } from '../platform/resourceRe
 import { compareVersions } from './firmwareCatalog.js';
 import { validateManifestStructure, verifyPackageFiles } from './firmwareValidator.js';
 
-export const GITHUB_REPO = 'calmtechnology-ch/VoiceKit-Studio';
+export const GITHUB_REPO = 'calmtechnology-ch/VoiceKit-Assistant';
 export const GITHUB_LATEST_RELEASE_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 
 export function createFirmwareReleaseManager({

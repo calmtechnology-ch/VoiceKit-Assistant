@@ -9,12 +9,12 @@ if not errorlevel 1 goto build
 echo PlatformIO introuvable. Installez PlatformIO IDE dans VS Code puis relancez ce fichier.
 goto fail
 :build
-echo VoiceKit Studio - CoreS3 - FR / EN - Firmware 0.4.1
+echo VoiceKit Assistant - CoreS3 - FR / EN - Firmware 0.1.0
 echo Compilation du firmware generique sans identifiants...
 "%PIO%" run -e m5stack-cores3-generic
 if errorlevel 1 goto fail
 echo.
-echo Fermez VoiceKit Studio et le moniteur serie. Branchez uniquement le CoreS3 cible.
+echo Fermez VoiceKit Assistant et le moniteur serie. Branchez uniquement le CoreS3 cible.
 echo Cette operation remplace le firmware. Sauvegardez vos reglages avant de continuer.
 "%PIO%" device list
 set "PORT="
@@ -26,7 +26,7 @@ if errorlevel 2 exit /b 0
 if not errorlevel 1 exit /b 0
 "%PIO%" run -e m5stack-cores3-generic -t upload --upload-port "%PORT%"
 if errorlevel 1 goto fail
-echo Installation terminee. Lancez start.bat et choisissez EN dans VoiceKit Studio.
+echo Installation terminee. Lancez start.bat et choisissez EN dans VoiceKit Assistant.
 pause
 exit /b 0
 :fail

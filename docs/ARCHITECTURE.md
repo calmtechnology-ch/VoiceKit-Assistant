@@ -1,10 +1,10 @@
-# Architecture — VoiceKit-Studio v0.6.0 (Local Edition & Web Edition)
+# Architecture — VoiceKit Assistant v0.1.0 (Local Edition & Web Edition)
 
-## 0. Évolution v0.6.0 — Double distribution à partir d'un seul code source
+## 0. Double distribution à partir d'un seul code source
 
-Depuis la `v0.6.0`, la même base applicative (`public/`) produit deux modes de distribution sans duplication :
-- **Local Edition (`server.js` / `start.bat`)** : sert `public/`, `profiles/`, `firmware-packages/generic/` et `node_modules/esptool-js/bundle.js` sur `http://127.0.0.1:3000`.
-- **Web Edition (`dist-web/` généré par `npm run build:web`)** : distribution statique autonome hébergeable en HTTPS (GitHub Pages sous `/VoiceKit-Studio/`, sous-répertoire quelconque ou domaine racine) sans exécution de `server.js`.
+VoiceKit Assistant (issu de VoiceKit Studio `v0.6.1`, commit `23fa9e83a3d904082e8449e177ab057e41bb84a9`) produit deux modes de distribution sans duplication :
+- **Local Edition (`server.js` / `start.bat`)** : sert `public/`, `profiles/`, `firmware-packages/generic/` et `node_modules/esptool-js/bundle.js` sur `http://127.0.0.1:3001` (port indépendant de VoiceKit Studio sur `3000`).
+- **Web Edition (`dist-web/` généré par `npm run build:web`)** : distribution statique autonome hébergeable en HTTPS (GitHub Pages sous `/VoiceKit-Assistant/`, sous-répertoire quelconque ou domaine racine) sans exécution de `server.js`.
   - `public/js/platform/resourceResolver.js` résout les catalogues (`data/profiles.json`, `data/firmware-catalog.json`), les binaires génériques et `vendor/esptool-js/bundle.js` relativement à `document.baseURI` selon `<meta name="voicekit-runtime" content="local|web">`.
   - `public/js/platform/browserCapabilities.js` contrôle `window.isSecureContext` et `navigator.serial` (`getPorts`, `requestPort`).
   - `public/js/views/infoDialog.js` fournit les fenêtres *Confidentialité* et *Aide connexion USB*.
@@ -12,7 +12,7 @@ Depuis la `v0.6.0`, la même base applicative (`public/`) produit deux modes de 
 
 ## 1. Vue d'ensemble
 
-VoiceKit-Studio est composé de deux sous-systèmes indépendants communiquant en local par **USB (Web Serial API)** au format **NDJSON** :
+VoiceKit Assistant est composé de deux sous-systèmes indépendants communiquant en local par **USB (Web Serial API)** au format **NDJSON** :
 
 ```
 +---------------------------------------+         USB CDC (115200 bauds, NDJSON)         +-------------------------------------------+
@@ -27,7 +27,7 @@ VoiceKit-Studio est composé de deux sous-systèmes indépendants communiquant e
 |   - ui.js (vues + CoreS3 live)        |                                                |                                           |
 +---------------------------------------+                                                |  VoiceKit v0.6.7.2 (VoxCoreVoice +        |
                   ^                                                                      |  VoiceInteractionController + VAD)        |
-                  | HTTP local (127.0.0.1:3000)                                          +-------------------------------------------+
+                  | HTTP local (127.0.0.1:3001)                                          +-------------------------------------------+
                   v                                                                                           |
 +---------------------------------------+                                                                     | Wi-Fi + TLS (WSS)
 |       server.js (Node.js natif)       |                                                                     v
@@ -55,12 +55,12 @@ VoiceKit-Studio est composé de deux sous-systèmes indépendants communiquant e
 
 ## 3. Application Web (`server.js` + `public/`)
 
-- **`server.js`** : Serveur HTTP Node.js pur (aucun CDN), écoute sur `127.0.0.1:3000`, sert `public/`, `profiles/`, `/api/profiles`, `/api/firmware/official` et le bundle local `/vendor/esptool-js/bundle.js`.
+- **`server.js`** : Serveur HTTP Node.js pur (aucun CDN), écoute sur `127.0.0.1:3001`, sert `public/`, `profiles/`, `/api/profiles`, `/api/firmware/official` et le bundle local `/vendor/esptool-js/bundle.js`.
 - **Interface unique à phrases interactives** (`app.js`, `configSyncController.js`, `serialClient.js`, `configuration.js`, `voicePreview.js`, `profiles.js`, `diagnostics.js`, `public/js/simple/*`, `public/css/simple-mode.css`) :
   - 7 onglets (`Conversation`, `Personnalité`, `Écoute`, `Audio`, `Actions`, `Connexion`, `Avancé`) et panneau **CoreS3 en direct**.
   - Application automatique des modifications compatibles en RAM via `configSyncController.js` (sans écriture NVS automatique).
 - **Flasheur Web chargé à la demande (`public/js/firmware/*` + `public/css/firmware.css`)** :
-  - `serialPortCoordinator.js` assure le verrouillage exclusif du port Web Serial entre VoiceKit Studio et `esptool-js`.
+  - `serialPortCoordinator.js` assure le verrouillage exclusif du port Web Serial entre VoiceKit Assistant et `esptool-js`.
   - Validation complète du manifeste, des plages mémoire et des empreintes SHA-256 avant toute écriture flash.
 - **Séparation des 3 états de configuration** :
   1. `draftConfig` : en cours d'édition dans le navigateur.
@@ -111,7 +111,7 @@ VoiceKit-Studio est composé de deux sous-systèmes indépendants communiquant e
   - Exploite `navigator.serial.getPorts()` au démarrage (jamais `requestPort()` sans clic utilisateur) ainsi que les événements `connect` et `disconnect` pour le branchement à chaud et la reconnexion automatique.
   - Protections par jeton de génération (`attemptGeneration`), verrou anti-concurrence (`connectInFlight`), enregistrement unique des écouteurs USB, distinction explicite des motifs de déconnexion (`manual`, `unplugged`, `transport_error`, `device_reboot`, `flasher`) et suspension stricte via `SerialPortCoordinator` pendant le flashage.
 - **Sonde d'identification en lecture seule (`serialClient.probePort`)** :
-  - Réutilise le protocole NDJSON v1 existant (`hello` uniquement) pour distinguer plusieurs ports autorisés sans jamais envoyer de commande de configuration avant identification du firmware `VoiceKit-Studio`.
+  - Réutilise le protocole NDJSON v1 existant (`hello` uniquement) pour distinguer plusieurs ports autorisés sans jamais envoyer de commande de configuration avant identification du firmware `VoiceKit-Assistant`.
 - **Persistance non sensible (`public/js/serial/knownDevicesStore.js`)** :
   - Stocke uniquement `deviceId`, `usbVendorId`, `usbProductId`, `assistantName`, `provider`, `firmwareVersion`, `board` et `lastConnectedAt` dans `localStorage`. Zéro clé API, mot de passe Wi-Fi ou conversation.
 - **Sélecteur intégré multi-CoreS3 (`public/js/serial/devicePickerDialog.js`)** :

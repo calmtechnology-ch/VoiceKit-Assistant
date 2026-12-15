@@ -98,7 +98,7 @@ export function createAdvancedSettingsDialog({ dialogEl, fieldEditor, getState, 
         'p',
         'vk-adv-text',
         connected
-          ? `CoreS3 connecté${state.deviceInfo?.version ? ` (VoiceKit Studio v${state.deviceInfo.version})` : ''}.`
+          ? `CoreS3 connecté${state.deviceInfo?.version ? ` (VoiceKit Assistant v${state.deviceInfo.version})` : ''}.`
           : 'Aucun CoreS3 connecté.'
       )
     );
@@ -524,7 +524,7 @@ export function createAdvancedSettingsDialog({ dialogEl, fieldEditor, getState, 
         el(
           'p',
           'vk-adv-text',
-          `Programme installé : VoiceKit Studio v${state.deviceInfo.version} (VoiceKit v${state.deviceInfo.voiceKitVersion || '0.6.7.2'}).`
+          `Programme installé : VoiceKit Assistant v${state.deviceInfo.version} (VoiceKit v${state.deviceInfo.voiceKitVersion || '0.6.7.2'}).`
         )
       );
       if (state.firmwareUpdateAvailable) {

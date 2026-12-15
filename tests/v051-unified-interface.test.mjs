@@ -15,7 +15,7 @@ test('v0.5.1 — Navigation entre Mon assistant et Mon CoreS3 préservée lors d
   const baseState = {
     connectionState: 'connected',
     deviceLoadState: 'ready',
-    deviceInfo: { firmware: 'VoiceKit-Studio', version: '0.4.0', protocolVersion: 1 },
+    deviceInfo: { firmware: 'VoiceKit-Assistant', version: '0.1.0', protocolVersion: 1 },
     capabilities: { supportsProvisioning: true },
     setupStatus: {
       wifiConfigured: true,
@@ -69,7 +69,7 @@ test('v0.5.1 — Cohérence de version et absence de fenêtre modale Paramètres
   const html = fs.readFileSync(path.resolve('public/index.html'), 'utf8');
 
   assert.equal(APP_VERSION, pkg.version);
-  assert.match(html, new RegExp(`VoiceKit Studio v${pkg.version.replace(/\./g, '\\.')}`));
+  assert.match(html, new RegExp(`VoiceKit Assistant v${pkg.version.replace(/\./g, '\\.')}`));
   assert.equal(html.includes('btn-advanced-settings'), false);
   assert.equal(html.includes('advanced-settings-dialog'), false);
   assert.match(html, /id="nav-assistant"/);

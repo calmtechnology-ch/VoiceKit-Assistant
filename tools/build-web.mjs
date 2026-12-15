@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Script de génération reproductible de VoiceKit Studio — Web Edition (dist-web/).
+ * Script de génération reproductible de VoiceKit Assistant — Web Edition (dist-web/).
  *
  * Commande : npm run build:web [-- --allow-missing-firmware]
  *
@@ -347,8 +347,8 @@ export function buildWebEdition({
   indexHtml = indexHtml.replace('href="css/firmware.css"', `href="css/firmware.css?v=${buildId}"`);
   indexHtml = indexHtml.replace('src="js/app.js"', `src="js/app.js?v=${buildId}"`);
   indexHtml = indexHtml.replace(
-    `VoiceKit Studio v${appVersion} · Local Edition · CalmTechnology`,
-    `VoiceKit Studio v${appVersion} · Web Edition · CalmTechnology`
+    `VoiceKit Assistant v${appVersion} · Local Edition · CalmTechnology`,
+    `VoiceKit Assistant v${appVersion} · Web Edition · CalmTechnology`
   );
 
   fs.writeFileSync(path.join(outDir, 'index.html'), indexHtml, 'utf8');
@@ -394,7 +394,7 @@ export function buildWebEdition({
 
   if (!silent) {
     const sizeMb = (totalBytes / (1024 * 1024)).toFixed(2);
-    console.log(`[build:web] VoiceKit Studio v${appVersion} (Web Edition) généré dans ${outDir}`);
+    console.log(`[build:web] VoiceKit Assistant v${appVersion} (Web Edition) généré dans ${outDir}`);
     console.log(`[build:web] Build ID      : ${buildId} (git: ${gitCommit})`);
     console.log(`[build:web] Profils       : ${catalogProfiles.length} intégrés -> data/profiles.json`);
     console.log(

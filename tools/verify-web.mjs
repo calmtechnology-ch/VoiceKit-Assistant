@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vérification automatisée de la distribution statique dist-web/ (VoiceKit Studio v0.6.0).
+ * Vérification automatisée de la distribution statique dist-web/ (VoiceKit Assistant).
  *
  * Commande : npm run verify:web
  * Retourne un code de sortie non nul si une condition indispensable échoue.
@@ -111,7 +111,7 @@ export function verifyWebDistribution({
     if (!/<meta\s+http-equiv="Content-Security-Policy"/i.test(html)) {
       fail('index.html ne contient pas de politique Content-Security-Policy (CSP).');
     }
-    if (!html.includes(`VoiceKit Studio v${pkg.version} · Web Edition · CalmTechnology`)) {
+    if (!html.includes(`VoiceKit Assistant v${pkg.version} · Web Edition · CalmTechnology`)) {
       fail('index.html ne contient pas le pied de page attendu pour la Web Edition.');
     }
     if (/(?:href|src)="\/(?!\/)/i.test(html)) {

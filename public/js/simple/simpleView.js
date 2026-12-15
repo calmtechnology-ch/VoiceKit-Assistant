@@ -1200,10 +1200,10 @@ export function createSimpleView({ actions }) {
       });
       r2.append(r2Btn);
 
-      // 3. Réinitialiser toutes les données de VoiceKit Studio
+      // 3. Réinitialiser toutes les données de VoiceKit Assistant
       const r3 = el('div', 'vk-reset-item');
       r3.append(
-        el('strong', '', '3. Réinitialiser toutes les données de VoiceKit Studio'),
+        el('strong', '', '3. Réinitialiser toutes les données de VoiceKit Assistant'),
         el('p', 'vk-subtle-note', 'Supprime les identifiants Wi-Fi, les clés API et réinitialise tous les réglages enregistrés sur ton CoreS3 (effacement logique des espaces de configuration NVS).')
       );
       const r3Btn = el('button', 'vk-btn-danger vk-btn-sm', 'Tout réinitialiser');

@@ -11,7 +11,7 @@ import {
 } from './configuration.js';
 import { getRuntimeConfig } from './platform/resourceResolver.js';
 
-const STORAGE_KEY = 'voicekit_studio_custom_profiles_v1';
+const STORAGE_KEY = 'voicekit_assistant_custom_profiles_v1';
 
 export function createProfilesManager({
   storage = typeof localStorage !== 'undefined' ? localStorage : null,
